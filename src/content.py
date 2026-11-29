@@ -10,7 +10,8 @@ SITE = {
     "wa": "905333163270",
     "maps": "https://www.google.com/maps/place/DEEP+Reklam/@40.787013,29.5393061,17z/data=!3m1!4b1!4m6!3m5!1s0x4713d02db01f33d:0xf9750aaf1053ba7b!8m2!3d40.787009!4d29.541881!16s%2Fg%2F11yn12c7g2",
     "lat": 40.787009, "lng": 29.541881,
-    "email": "",  # e-posta adresi verildiğinde buraya yazın; boşken site e-posta bağlantısı göstermez
+    "email": "info@deep-reklam.com",  # genel adres (alt bilgi, Google bilgileri); boşsa gösterilmez
+    "emails": [("info@deep-reklam.com", "Genel", "General"), ("support@deep-reklam.com", "Destek", "Support"), ("ayilmaz@deep-reklam.com", "Abdullah Yılmaz", "Abdullah Yılmaz")],
 }
 
 # Ortak arayüz metinleri

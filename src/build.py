@@ -72,6 +72,7 @@ IC = {
  "phone": '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
  "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
  "check": '<path d="M5 12l4 4 10-10"/>',
+ "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
  "map": '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
  "core": '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
 }
@@ -160,7 +161,8 @@ ORG = lambda lang: {"@context": "https://schema.org", "@type": ["Organization", 
     "telephone": SITE["phone"], "slogan": "Markanızı Her Alanda Güçlendiriyoruz." if lang == "tr" else "Design. Advertising. Technology. Intelligent Automation.",
     "geo": {"@type": "GeoCoordinates", "latitude": SITE["lat"], "longitude": SITE["lng"]}, "hasMap": SITE["maps"],
     "areaServed": ["TR", "Worldwide"], "founder": {"@type": "Person", "name": SITE["owner"]},
-    "contactPoint": {"@type": "ContactPoint", "telephone": SITE["phone"], "contactType": "customer service", "availableLanguage": ["Turkish", "English"]}}
+    **({"email": SITE["email"]} if SITE["email"] else {}),
+    "contactPoint": {"@type": "ContactPoint", "telephone": SITE["phone"], **({"email": SITE["email"]} if SITE["email"] else {}), "contactType": "customer service", "availableLanguage": ["Turkish", "English"]}}
 
 def crumbs(key, lang):
     items = [("home", UI[lang]["home"])]
@@ -364,7 +366,7 @@ def r_faq(lang):
 
 def r_contact(lang):
     t = T("contact", lang); u = UI[lang]; ch, cld = crumbs("contact", lang)
-    email = f'<li><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></li>' if SITE["email"] else ""
+    email = "".join(f'<li><a class="ct-row" href="mailto:{e(m)}">{ic("mail","ic lg")}<span><small>{e(tr if lang=="tr" else en)}</small>{e(m)}</span></a></li>' for m, tr, en in SITE.get("emails", []))
     q = f'https://maps.google.com/maps?q={SITE["lat"]},{SITE["lng"]}&z=16&output=embed'
     body = f'''{hero_small(lang, t, ch)}<section class="band"><div class="wrap ct">
 <div class="ct-side"><ul class="ct-list">
@@ -422,7 +424,7 @@ def main():
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     # llms.txt
     lines = ["# DEEP REKLAM", "", "> DEEP REKLAM is a Turkey-based advertising and technology brand. Core focus: AI automation (WhatsApp AI assistants, AI sales agents, AI customer service and booking, AI voice assistants, multi-agent systems, n8n/Make workflow automation). Also: signage and outdoor advertising, graphic design, web design, custom software, digital marketing, SEO/GEO, social media, print and promotion. Prices are quoted per project.", "",
-             f"Contact: phone and WhatsApp {SITE['phone']}. Google Maps: {SITE['maps']}", "", "## AI automation (EN)"]
+             f"Contact: phone and WhatsApp {SITE['phone']}" + (", email " + ", ".join(m for m,_,_ in SITE.get("emails", [])) if SITE.get("emails") else "") + f". Google Maps: {SITE['maps']}", "", "## AI automation (EN)"]
     lines += [f"- [{T(k,'en').get('nav', T(k,'en')['h1'])}]({absu(k,'en')}): {T(k,'en')['desc']}" for k in ["ai"] + AI_KEYS]
     lines += ["", "## Services (EN)"] + [f"- [{T(k,'en')['nav']}]({absu(k,'en')}): {T(k,'en')['desc']}" for k in SRV_KEYS]
     lines += ["", "## Türkçe sayfalar"] + [f"- [{T(k,'tr').get('nav') or T(k,'tr')['h1']}]({absu(k,'tr')}): {T(k,'tr')['desc']}" for k in ["home", "ai"] + AI_KEYS + SRV_KEYS + ["about", "faqpage", "contact"]]
