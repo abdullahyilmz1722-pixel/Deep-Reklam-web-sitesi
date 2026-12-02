@@ -24,8 +24,8 @@ jobs:
         env:
           # Kendi alan adınızı aldığınızda: Settings > Secrets and variables > Actions > Variables > SITE_URL ve CUSTOM_DOMAIN
           SITE_URL: ${{ vars.SITE_URL || 'https://deep-reklam.com' }}
-          FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
-          CHAT_ENDPOINT: ${{ vars.CHAT_ENDPOINT }}
+          FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT || 'https://asistan.deep-reklam.com/lead' }}
+          CHAT_ENDPOINT: ${{ vars.CHAT_ENDPOINT || 'https://asistan.deep-reklam.com/chat' }}
         run: python3 src/build.py
       - name: Bağlantı ve SEO kontrolü
         run: python3 src/check.py
