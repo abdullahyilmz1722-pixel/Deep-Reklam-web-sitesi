@@ -1,7 +1,9 @@
-// DEEP Asistan — yapay zekâ modu için Cloudflare Worker.
-// API anahtarı yalnızca Cloudflare'de gizli değişken olarak tutulur:  npx wrangler secret put ANTHROPIC_API_KEY
-// Siteye bağlamak için GitHub > Settings > Secrets and variables > Actions > Variables:  CHAT_ENDPOINT = https://<worker-adresi>
+// DEEP Asistan — Cloudflare Worker (asistan.deep-reklam.com).
+//  POST /chat : yapay zekâ sohbeti. Varsayılan: ücretsiz Cloudflare Workers AI (anahtar gerekmez).
+//               ANTHROPIC_API_KEY gizli değişkeni eklenirse Claude modeline geçer (ücretli).
+//  POST /lead : web formu talebini e-posta olarak ekibe iletir (Cloudflare Email Routing, ücretsiz).
 import { KNOWLEDGE } from "./knowledge.js";
+import { EmailMessage } from "cloudflare:email";
 
 const ALLOWED = [
   "https://abdullahyilmz1722-pixel.github.io",
@@ -57,11 +59,12 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
     if (req.method !== "POST") return json({ error: "method" }, 405, origin);
     if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
-    if (!env.ANTHROPIC_API_KEY) return json({ error: "not_configured" }, 503, origin);
+    const path = new URL(req.url).pathname;
 
     const ip = req.headers.get("CF-Connecting-IP") || "?", now = Date.now();
     const h = (hits.get(ip) || []).filter(t => now - t < 60000); h.push(now); hits.set(ip, h);
     if (h.length > RATE) return json({ error: "rate" }, 429, origin);
+    if (path === "/lead") return lead(req, env, origin);
 
     let body; try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
     const lang = body.lang === "en" ? "en" : "tr";
@@ -71,14 +74,48 @@ export default {
     while (msgs.length && msgs[0].role !== "user") msgs.shift();
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "no_message" }, 400, origin);
 
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: 700, system: SYSTEM(lang), messages: msgs }),
-    });
-    if (!r.ok) return json({ error: "upstream", status: r.status }, 502, origin);
-    const data = await r.json();
-    const reply = (data.content || []).filter(c => c.type === "text").map(c => c.text).join("\n").trim();
+    let reply = "";
+    try {
+      if (env.ANTHROPIC_API_KEY) {
+        const r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+          body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: 700, system: SYSTEM(lang), messages: msgs }),
+        });
+        if (!r.ok) return json({ error: "upstream", status: r.status }, 502, origin);
+        const data = await r.json();
+        reply = (data.content || []).filter(c => c.type === "text").map(c => c.text).join("\n").trim();
+      } else if (env.AI) {
+        const out = await env.AI.run(env.CF_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          { messages: [{ role: "system", content: SYSTEM(lang) }, ...msgs], max_tokens: 700, temperature: 0.4 });
+        reply = String((out && (out.response ?? out.result?.response)) || "").trim();
+      } else return json({ error: "not_configured" }, 503, origin);
+    } catch (e) { return json({ error: "upstream" }, 502, origin); }
+    if (!reply) return json({ error: "empty" }, 502, origin);
     return json({ reply }, 200, origin);
   },
 };
+
+// ---------------------------------------------------------------- web formu -> e-posta
+const clean = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const b64 = (s) => { const b = new TextEncoder().encode(s); let x = ""; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(x); };
+async function lead(req, env, origin) {
+  if (!env.LEAD_MAIL) return json({ error: "not_configured" }, 503, origin);
+  let v; try { v = await req.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
+  const f = { type: clean(v.type, 60), name: clean(v.name, 80), company: clean(v.company, 100), phone: clean(v.phone, 20),
+              email: clean(v.email, 120), topic: clean(v.topic, 120), msg: String(v.msg ?? "").replace(/[<>]/g, "").trim().slice(0, 1500) };
+  if (f.name.length < 2 || !/^[0-9 +()\-]{7,20}$/.test(f.phone) || f.msg.length < 5 || (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)))
+    return json({ error: "invalid" }, 400, origin);
+  const from = env.LEAD_FROM || "form@deep-reklam.com", to = env.LEAD_TO || "info@deep-reklam.com";
+  const text = ["Web sitesinden yeni talep", "", `Talep türü: ${f.type || "-"}`, `Ad soyad: ${f.name}`, `Firma: ${f.company || "-"}`,
+    `Telefon: ${f.phone}`, `E-posta: ${f.email || "-"}`, `Konu: ${f.topic || "-"}`, "", "Mesaj:", f.msg, "",
+    `WhatsApp: https://wa.me/${f.phone.replace(/\D/g, "").replace(/^0/, "90")}`, `Kaynak: ${origin}`].join("\r\n");
+  const id = crypto.randomUUID();
+  const raw = [`From: "DEEP REKLAM Web Formu" <${from}>`, `To: <${to}>`, ...(f.email ? [`Reply-To: <${f.email}>`] : []),
+    `Subject: =?UTF-8?B?${b64("Yeni talep: " + f.name + (f.topic ? " - " + f.topic : ""))}?=`, `Message-ID: <${id}@deep-reklam.com>`,
+    `Date: ${new Date().toUTCString()}`, "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "",
+    b64(text).replace(/.{76}/g, "$&\r\n")].join("\r\n");
+  try { await env.LEAD_MAIL.send(new EmailMessage(from, to, raw)); }
+  catch (e) { return json({ error: "mail_failed" }, 502, origin); }
+  return json({ ok: true }, 200, origin);
+}

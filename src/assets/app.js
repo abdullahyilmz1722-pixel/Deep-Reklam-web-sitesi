@@ -196,7 +196,7 @@ const fill = s => s.replace(/\{n\}/g, S.name || '').replace(/\s+([.!?,])/g, '$1'
 
 const box = document.createElement('div');
 box.className = 'cb'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', C.title);
-box.innerHTML = `<div class="cb-h"><span class="cb-av">AI</span><span class="cb-ht"><b>${esc(C.title)}</b><small>${esc(C.endpoint ? C.sub_ai : C.sub_local)}</small></span><button type="button" class="cb-x" aria-label="${esc(C.close)}">×</button></div>
+box.innerHTML = `<div class="cb-h"><span class="cb-av">${C.endpoint ? 'AI' : 'DA'}</span><span class="cb-ht"><b>${esc(C.title)}</b><small>${esc(C.endpoint ? C.sub_ai : C.sub_local)}</small></span><button type="button" class="cb-x" aria-label="${esc(C.close)}">×</button></div>
 <div class="cb-m" aria-live="polite"></div><div class="cb-c"></div>
 <form class="cb-f"><label class="sr" for="cb-in">${esc(C.ph)}</label><input id="cb-in" autocomplete="off" maxlength="500" placeholder="${esc(C.ph)}"><button type="submit" aria-label="${esc(C.send)}"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg></button></form>
 <p class="cb-n">${esc(C.note)}</p>`;

@@ -67,13 +67,14 @@ Sağ alttaki asistan iki modda çalışır:
    ve sonunda her şeyi içeren hazır bir WhatsApp mesajı sunar. Hiçbir veri sunucuya gönderilmez.
    Soru akışları: `src/chatbot.py` içindeki `FLOW`.
    Yeni soru-cevap eklemek için `src/chatbot.py` içindeki `intents` listesine satır ekleyin.
-2. **Yapay zekâ modu:** `worker/` klasöründeki Cloudflare Worker, soruları Claude modeline gönderir.
+2. **Yapay zekâ modu:** `worker/` klasöründeki Cloudflare Worker (`https://asistan.deep-reklam.com`).
+   Varsayılan olarak **ücretsiz Cloudflare Workers AI** ile çalışır, anahtar gerekmez. `ANTHROPIC_API_KEY` gizli
+   değişkeni eklenirse Claude modeline geçer (ücretli). Aynı Worker `/lead` adresinde web formunu e-posta olarak iletir.
    ```bash
    cd worker
    npx wrangler login
-   npx wrangler secret put ANTHROPIC_API_KEY   # anahtar yalnızca Cloudflare'de saklanır
-   npx wrangler deploy                          # çıktıdaki https://deep-asistan....workers.dev adresini kopyalayın
+   npx wrangler deploy        # Email Routing kapalıysa: npx wrangler deploy -c wrangler.noemail.toml
    ```
-   Ardından GitHub'da **Settings → Secrets and variables → Actions → Variables** bölümüne
-   `CHAT_ENDPOINT` = worker adresi ekleyin ve Actions'ı yeniden çalıştırın. Gizlilik politikası metni
-   bu moda göre otomatik güncellenir. Yapay zekâ servisine ulaşılamazsa asistan yerel moda döner.
+   Ardından derlemede `CHAT_ENDPOINT=https://asistan.deep-reklam.com/chat` ve
+   `FORM_ENDPOINT=https://asistan.deep-reklam.com/lead` kullanılır (deploy.yml). Gizlilik metni bu moda göre otomatik
+   güncellenir. Yapay zekâ servisine ulaşılamazsa asistan yerel moda, form WhatsApp'a döner.

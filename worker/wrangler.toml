@@ -1,6 +1,22 @@
 name = "deep-asistan"
 main = "chat-worker.js"
 compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Kendi alan adınızda yayın: https://asistan.deep-reklam.com (DNS kaydını Cloudflare kendisi açar)
+routes = [{ pattern = "asistan.deep-reklam.com", custom_domain = true }]
+
+# Ücretsiz yapay zekâ (Cloudflare Workers AI). ANTHROPIC_API_KEY gizli değişkeni eklenirse Claude kullanılır.
+[ai]
+binding = "AI"
+
+# Web formu e-postası (Cloudflare Email Routing). Hedef adres Email Routing'de doğrulanmış olmalı.
+[[send_email]]
+name = "LEAD_MAIL"
+destination_address = "youtubevideo1722@gmail.com"
 
 [vars]
+LEAD_FROM = "form@deep-reklam.com"
+LEAD_TO = "youtubevideo1722@gmail.com"
+# CF_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # MODEL = "claude-haiku-5-5"

@@ -10,6 +10,7 @@ OUT = os.path.join(os.path.dirname(ROOT), "_site")
 SITE_URL = os.environ.get("SITE_URL", "https://deep-reklam.com").rstrip("/")
 FORM_ENDPOINT = os.environ.get("FORM_ENDPOINT", "")
 CHAT_ENDPOINT = os.environ.get("CHAT_ENDPOINT", "")
+CHAT_PROVIDER = os.environ.get("CHAT_PROVIDER", "") or "Cloudflare Workers AI"
 import hashlib
 def _ver():  # varlık dosyaları ve içerik değişince sürüm otomatik değişir (tarayıcı önbelleğini kırar)
     h = hashlib.sha1()
@@ -24,12 +25,18 @@ e = lambda s: html.escape(str(s), quote=True)
 for p in POSTS:
     P[p["key"]] = dict(p, kind="post")
 _CHAT_PRIV = {
- "tr": ("Sohbet asistanı", ["Sitedeki sohbet asistanı yazdıklarınızı yapay zekâ yanıtı üretmek için sunucumuz üzerinden yapay zekâ hizmet sağlayıcısına (Anthropic) iletir. Sohbetler tarafımızca kaydedilmez. Lütfen asistana kişisel veya hassas bilgi yazmayın."] if CHAT_ENDPOINT else
+ "tr": ("Sohbet asistanı", [f"Sitedeki sohbet asistanı yazdıklarınızı yapay zekâ yanıtı üretmek için sunucumuz üzerinden yapay zekâ hizmet sağlayıcısına ({CHAT_PROVIDER}) iletir. Sohbetler tarafımızca kaydedilmez. Lütfen asistana kişisel veya hassas bilgi yazmayın."] if CHAT_ENDPOINT else
         ["Sitedeki sohbet asistanı tamamen tarayıcınızda çalışır; yazdıklarınız (adınız dahil) bize veya üçüncü kişilere gönderilmez, yalnızca sekme açık kaldığı sürece tarayıcınızda tutulur. Ekibe ulaşmak için WhatsApp butonunu kullandığınızda mesajınız WhatsApp üzerinden iletilir."]),
- "en": ("Chat assistant", ["The chat assistant on this site sends what you type through our server to an AI service provider (Anthropic) to generate replies. We don't store conversations. Please don't share personal or sensitive details with the assistant."] if CHAT_ENDPOINT else
+ "en": ("Chat assistant", [f"The chat assistant on this site sends what you type through our server to an AI service provider ({CHAT_PROVIDER}) to generate replies. We don't store conversations. Please don't share personal or sensitive details with the assistant."] if CHAT_ENDPOINT else
         ["The chat assistant on this site runs entirely in your browser; what you type (including your name) is not sent to us or any third party and is kept in your browser only while the tab stays open. When you use the WhatsApp button to reach our team, your message is sent via WhatsApp."])}
 for _l in ("tr", "en"):
     P["privacy"][_l]["body"].insert(3, _CHAT_PRIV[_l])
+_FORM_PRIV = {
+ "tr": ("Web formu", ["Formu sitede gönderdiğinizde girdiğiniz bilgiler sunucumuz (Cloudflare) üzerinden e-posta olarak ekibimize iletilir; sunucuda saklanmaz. Gönderim başarısız olursa form, aynı bilgileri WhatsApp mesajı olarak hazırlar."]),
+ "en": ("Web form", ["When you submit the form on this site, the details you enter are forwarded to our team by email through our server (Cloudflare); they are not stored on the server. If sending fails, the form prepares the same details as a WhatsApp message."])}
+if FORM_ENDPOINT:
+    for _l in ("tr", "en"):
+        P["privacy"][_l]["body"].insert(1, _FORM_PRIV[_l])
 NAVDEF = {"ai": ("AI Otomasyon", "AI Automation"), "about": ("Hakkımızda", "About"), "projects": ("Projeler", "Projects"),
           "blog": ("Blog", "Blog"), "faqpage": ("SSS", "FAQ"), "contact": ("İletişim", "Contact"),
           "privacy": ("Gizlilik Politikası", "Privacy Policy"), "kvkk": ("KVKK Aydınlatma Metni", "Data Protection Notice"), "cookies": ("Çerez Politikası", "Cookie Policy")}
