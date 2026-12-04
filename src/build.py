@@ -146,6 +146,7 @@ def head_html(key, lang, title, desc, ld, noindex=False):
     ldj = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
     return f'''<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="facebook-domain-verification" content="uqol2wa1037585jh2i1p7uoddkdeh8">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 {'<meta name="robots" content="noindex">' if noindex else ''}{alts}
 <meta property="og:type" content="website"><meta property="og:site_name" content="DEEP REKLAM"><meta property="og:title" content="{e(title)}">
