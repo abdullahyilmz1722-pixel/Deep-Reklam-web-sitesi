@@ -10,6 +10,7 @@ OUT = os.path.join(os.path.dirname(ROOT), "_site")
 SITE_URL = os.environ.get("SITE_URL", "https://deep-reklam.com").rstrip("/")
 FORM_ENDPOINT = os.environ.get("FORM_ENDPOINT", "")
 CHAT_ENDPOINT = os.environ.get("CHAT_ENDPOINT", "")
+META_PIXEL_ID = "".join(c for c in os.environ.get("META_PIXEL_ID", "") if c.isdigit())  # Meta Pixel; boşsa site hiç yüklemez
 CHAT_PROVIDER = os.environ.get("CHAT_PROVIDER", "") or "Cloudflare Workers AI"
 import hashlib
 def _ver():  # varlık dosyaları ve içerik değişince sürüm otomatik değişir (tarayıcı önbelleğini kırar)
@@ -118,6 +119,7 @@ def footer_html(lang):
     col = lambda keys: "".join(f'<li><a href="{L(k)}">{e(T(k,lang).get("nav") or T(k,lang)["h1"])}</a></li>' for k in keys)
     corp = [("about", u["nav_about"]), ("projects", u["nav_projects"]), ("blog", u["nav_blog"]), ("faqpage", u["nav_faq"]), ("contact", u["nav_contact"])]
     legal = ["privacy", "kvkk", "cookies"]
+    ckpref = f'<li><button type="button" class="ck-open">{e(u["ck_pref"])}</button></li>' if META_PIXEL_ID else ""
     email = f'<li><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></li>' if SITE["email"] else ""
     return f'''<footer class="ft"><div class="ft-in">
 <div class="ft-brand"><img src="{pre}assets/logo-light.png" alt="DEEP REKLAM" width="120" height="91">
@@ -128,7 +130,7 @@ def footer_html(lang):
 <div><h2>{e(u['footer_ai'])}</h2><ul>{col(['ai']+AI_KEYS)}</ul></div>
 <div><h2>{e(u['footer_srv'])}</h2><ul>{col(SRV_KEYS)}</ul></div>
 <div><h2>{e(u['footer_corp'])}</h2><ul>{''.join(f'<li><a href="{L(k)}">{e(t)}</a></li>' for k,t in corp)}</ul>
-<h2 class="mt">{e(u['footer_legal'])}</h2><ul>{col(legal)}</ul></div>
+<h2 class="mt">{e(u['footer_legal'])}</h2><ul>{col(legal)}{ckpref}</ul></div>
 </div><div class="ft-b"><span>© 2026 DEEP REKLAM. {e(u['rights'])}</span><span>Design. Advertising. Technology. Intelligent Automation.</span></div></footer>
 <div class="mbar"><a href="tel:{SITE['phone_href']}">{ic('phone')}<span>{e(u['call'])}</span></a><a class="wa" href="{wa_link(lang)}" target="_blank" rel="noopener">{WA_SVG}<span>WhatsApp</span></a><a href="{L('contact')}">{ic('chat')}<span>{e(u['cta_quote'])}</span></a></div>'''
 
@@ -159,7 +161,7 @@ def page(key, lang, title, desc, body, ld=None, noindex=False, cls=""):
     return (head_html(key, lang, title, desc, ld or [], noindex) +
             f'<body class="{cls}"><a class="skip" href="#main">{e(u["skip"])}</a>{nav_html(lang, key or "home")}<main id="main">{body}</main>{footer_html(lang)}'
             f'<button class="cb-fab" type="button" aria-haspopup="dialog" aria-label="{e(chatbot.UI[lang]["open"])}">{ic("chat","ic lg")}<span>{e(chatbot.UI[lang]["title"])}</span></button>'
-            f'<script>window.DR={json.dumps({"lang":lang,"wa":SITE["wa"],"endpoint":FORM_ENDPOINT,"root":pre,"ver":VER,"chat":{"endpoint":CHAT_ENDPOINT,**chatbot.UI[lang]},"ui":{k:u[k] for k in ["f_err","f_copied","f_ok","f_fail","f_wa_head","replay","demo"]}}, ensure_ascii=False)}</script>'
+            f'<script>window.DR={json.dumps({"lang":lang,"wa":SITE["wa"],"endpoint":FORM_ENDPOINT,"root":pre,"ver":VER,"chat":{"endpoint":CHAT_ENDPOINT,**chatbot.UI[lang]},"pixel":META_PIXEL_ID,"consent":{k:u[k] for k in ["ck_txt","ck_yes","ck_no","ck_more"]},"ui":{k:u[k] for k in ["f_err","f_copied","f_ok","f_fail","f_wa_head","replay","demo"]}}, ensure_ascii=False)}</script>'
             f'<script src="{pre}assets/app.js?v={VER}" defer></script></body></html>')
 
 # ------------------------------------------------------------ JSON-LD

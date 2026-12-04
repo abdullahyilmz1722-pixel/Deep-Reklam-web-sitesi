@@ -5,6 +5,39 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? Math.min(ms, 120) : ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* ---------- Meta Pixel: yalnızca kullanıcı "Kabul et" derse yüklenir (KVKK). Pixel kodu yoksa hiçbir şey yapmaz. */
+const PX = D.pixel, CK = D.consent || {};
+let pxOn = false;
+const ckGet = () => { try { return localStorage.getItem('dr-consent'); } catch (_) { return null; } };
+const ckSet = v => { try { localStorage.setItem('dr-consent', v); } catch (_) {} };
+const pxLoad = () => {
+  if (pxOn || !PX) return; pxOn = true;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', PX); fbq('track', 'PageView');
+};
+window.drTrack = (ev, data) => { if (pxOn && window.fbq) fbq('track', ev, data || {}); };
+const ckBar = () => {
+  if ($('.ck')) return;
+  const el = document.createElement('div'); el.className = 'ck'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', CK.ck_more || 'Cookies');
+  const pol = (D.root || '') + (TR ? 'cerez-politikasi.html' : 'cookie-policy.html');
+  el.innerHTML = `<p>${esc(CK.ck_txt || '')} <a href="${pol}">${esc(CK.ck_more || '')}</a></p><div class="ck-b"><button type="button" class="btn btn-ghost-d ck-no">${esc(CK.ck_no || 'No')}</button><button type="button" class="btn btn-gold ck-yes">${esc(CK.ck_yes || 'OK')}</button></div>`;
+  document.body.appendChild(el);
+  $('.ck-yes', el).addEventListener('click', () => { ckSet('yes'); el.remove(); pxLoad(); });
+  $('.ck-no', el).addEventListener('click', () => { const was = ckGet() === 'yes'; ckSet('no'); el.remove(); if (was) location.reload(); });
+};
+if (PX) {
+  const c = ckGet();
+  if (c === 'yes') pxLoad(); else if (c !== 'no') ckBar();
+  $$('.ck-open').forEach(b => b.addEventListener('click', ckBar));
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('a[href]'); if (!a) return;
+    const h = a.getAttribute('href');
+    if (/^https:\/\/wa\.me\//.test(h)) window.drTrack('Contact', {content_name: 'WhatsApp'});
+    else if (/^tel:/.test(h)) window.drTrack('Contact', {content_name: 'Phone'});
+    else if (/^mailto:/.test(h)) window.drTrack('Contact', {content_name: 'Email'});
+  });
+}
+
 /* ---------- navigasyon */
 const hd = $('.hd'), bg = $('.burger');
 bg && bg.addEventListener('click', () => { document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); const o = hd.classList.toggle('open'); bg.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; });
@@ -130,6 +163,7 @@ $$('form.lead').forEach(f => {
     if (!f.kvkk.checked) bad.push(f.kvkk);
     if (bad.length) { bad.forEach(x => x.classList.add('bad')); err.textContent = D.ui.f_err; err.hidden = false; bad[0].focus(); return; }
     sub.disabled = true; setTimeout(() => sub.disabled = false, 8000);   // tekrar gönderim sınırı
+    window.drTrack && window.drTrack('Lead', {content_name: v.type || 'form', content_category: v.topic || ''});
     const L = TR ? ['Talep türü', 'Ad soyad', 'Firma', 'Telefon', 'E-posta', 'Konu', 'Mesaj'] : ['Request type', 'Name', 'Company', 'Phone', 'Email', 'Topic', 'Message'];
     const vals = [v.type, v.name, v.company, v.phone, v.email, v.topic, v.msg];
     const text = D.ui.f_wa_head + '\n\n' + L.map((l, i) => vals[i] ? `${l}: ${vals[i]}` : '').filter(Boolean).join('\n');
