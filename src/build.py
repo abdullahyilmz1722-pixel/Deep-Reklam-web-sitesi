@@ -402,6 +402,9 @@ def write(rel, s):
 def main():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(OUT, "assets"))
+    # Müşterilere gönderilen örnek uygulamalar (deep-reklam.com/demo/...): olduğu gibi kopyalanır, site haritasına eklenmez.
+    if os.path.isdir(os.path.join(ROOT, "demo")):
+        shutil.copytree(os.path.join(ROOT, "demo"), os.path.join(OUT, "demo"))
     for lang in LANGS:
         pre = "" if lang == "tr" else "en/"
         for k, pg in P.items():
