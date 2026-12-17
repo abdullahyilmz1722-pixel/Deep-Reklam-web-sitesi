@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMR Akıllı Makine · Örnek Uygulama</title>
+<meta name="description" content="DMR Akıllı Makine örnek uygulaması: makineleri canlı izleme, anında alarm, sabah verim raporu ve QR kodlu dijital makine kimliği.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://deep-reklam.com/demo/dmr/">
+<meta name="theme-color" content="#8c1d18">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DMR Akıllı Makine · Örnek Uygulama">
+<meta property="og:description" content="DMR Akıllı Makine örnek uygulaması: makineleri canlı izleme, anında alarm, sabah verim raporu ve QR kodlu dijital makine kimliği.">
+<meta property="og:url" content="https://deep-reklam.com/demo/dmr/">
+<meta property="og:image" content="https://deep-reklam.com/demo/dmr/onizleme.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="tr_TR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5'%20fill='%238c1d18'/%3E%3Cpath%20d='M5%2018V10l4%203V10l4%203V7h6v11z'%20fill='none'%20stroke='white'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1215);--panel:light-dark(#f6f7f8,#161b1f);--line:light-dark(#e3e6e9,#283037);--ink:light-dark(#15191d,#e8ecef);--mute:light-dark(#5c6670,#9aa6b0);--brand:#8c1d18;--brand-ink:#fff;--run:#1e8e4e;--stop:#c77700;--alarm:#c62828;--info:#2f6fb5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--brand);color:var(--brand-ink);padding:14px max(4vw,14px) 0}
+.top-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.prod{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.prod h1{font-size:20px;line-height:1.1;margin:0;font-weight:700}
+.prod small{display:block;opacity:.8;font-size:12.5px}
+.sample{font-size:11.5px;opacity:.82;margin:-4px 0 8px;letter-spacing:.01em}
+.right{display:flex;align-items:center;gap:12px}
+.help{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:inherit;border-radius:99px;padding:5px 13px 5px 6px;min-height:38px;font-weight:600;font-size:14px}
+.help .q{width:24px;height:24px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:700}
+@media(max-width:440px){.help{padding:6px}.help .t{display:none}}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 16px}
+.hint::before{content:"i";flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:13px;line-height:22px;text-align:center}
+.clock{font:500 13px "IBM Plex Mono",monospace;opacity:.9}
+@media(max-width:440px){.clock{display:none}}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:none;color:inherit;padding:12px 14px;border-radius:10px 10px 0 0;opacity:.78;font-weight:500;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.note{font-size:12.5px;color:var(--mute)}
+main{padding:20px max(4vw,14px) 90px;max-width:1280px;margin:0 auto}
+.view[hidden]{display:none}
+.h2{font-size:22px;line-height:1.15;margin:4px 0 4px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;width:100%}
+button.card:hover{border-color:var(--mute)}
+.card h3{margin:0;font-size:15.5px;font-weight:600}
+.card .c{font-size:12.5px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.run{color:var(--run);background:color-mix(in srgb,var(--run) 12%,transparent)}
+.stop{color:var(--stop);background:color-mix(in srgb,var(--stop) 14%,transparent)}
+.alarm{color:var(--alarm);background:color-mix(in srgb,var(--alarm) 13%,transparent)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-size:24px;font-weight:600;line-height:1.1}
+.spark{width:100%;height:42px;display:block;margin:8px 0}
+.list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--panel);font-size:14px}
+.list time{font:500 12px "IBM Plex Mono",monospace;color:var(--mute);flex:none}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:18px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+  <div class="sample">Örnek uygulama · makine adları ve rakamlar temsilidir</div>
+  <div class="top-row">
+    <div class="prod">
+      <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 18V9l5 4V9l5 4V6h6v12z"/></svg></div>
+      <div><h1 id="pname">DMR Akıllı Makine</h1><small id="pfirm">DMR Tekno · canlı makine izleme</small></div>
+    </div>
+    <div class="right"><div class="clock" id="clock">--:--:--</div><button class="help" id="helpbtn" aria-label="Nasıl kullanılır?"><span class="q" aria-hidden="true">?</span><span class="t">Nasıl kullanılır?</span></button></div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+</header>
+
+<main>
+<section class="view" id="v-genel">
+  <h2 class="h2">Makineler şu an</h2>
+  <p class="sub">Bütün makineler tek ekranda; değerler her saniye yenilenir.</p>
+  <p class="hint">Bir makinenin kartına dokunun: o makinenin canlı değerleri ve grafiği açılır.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid" id="cards"></div>
+  <div class="two">
+    <div><h3 class="h3">Son olaylar</h3><ul class="list" id="events"></ul></div>
+    <div><h3 class="h3">Veri nereden geliyor?</h3><p class="note" style="font-size:14px">Makinenin kontrol ünitesine (PLC) küçük bir ara cihaz bağlanır. Bu cihaz bilgileri okur ve şifreli olarak panele gönderir. Sistem yalnızca okur; makinenin çalışmasına karışmaz.</p><svg viewBox="0 0 320 120" width="100%" role="img" aria-label="Makine, ara cihaz, panel ve telefon akışı" id="flowsvg"></svg></div>
+  </div>
+</section>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.sigt{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);text-align:left}
+.sigt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sigt .big{font-size:26px}
+.meter{height:6px;border-radius:9px;background:var(--panel);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:9px;background:var(--run)}
+.fig{position:relative;height:260px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.h3{font-size:16px;margin:0 0 10px;font-weight:600}
+</style>
+<section class="view" id="v-makine" hidden>
+  <p class="hint">Üstten bir makine seçin. Aşağıdaki kutulardan birine dokunarak o değerin canlı grafiğini görün.</p>
+  <div class="chips" id="mchips"></div>
+  <div class="row" style="flex-wrap:wrap">
+    <div><h2 class="h2" id="mname">-</h2><p class="sub" id="minfo" style="margin:0">-</p></div>
+    <span id="mstate"></span>
+  </div>
+  <div class="kpis" id="mkpis" style="margin-top:14px"></div>
+  <div class="sig" id="msig"></div>
+  <div class="fig" id="mfig"><svg id="mchart" aria-label="Seçili verinin son 90 saniyesi"></svg></div>
+  <p class="note">Kırmızı kesikli çizgi alarm sınırıdır; değer bu çizgiyi geçerse alarm oluşur. Değerler her saniye yenilenir.</p>
+  <h3 class="h3" style="margin-top:16px">Bu makinenin olayları</h3>
+  <ul class="list" id="mevents"></ul>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.lim{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;text-align:right}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:500}
+.btn.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.chan{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chan span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px}
+.chan .on{border-color:var(--run);color:var(--run)}
+</style>
+<section class="view" id="v-alarm" hidden>
+  <h2 class="h2">Alarmlar</h2>
+  <p class="sub">Bir değer sınırı aşınca yetkili kişilerin telefonuna anında mesaj gider.</p>
+  <p class="hint">Denemek için sol alttaki «Kendiniz deneyin» düğmesine basın ve «Bir alarm oluştur»u seçin. Birkaç saniye içinde telefona giden mesaj ekranın üstünde görünür.</p>
+  <div class="chan"><span class="on">Telegram · açık</span><span class="on">E-posta · açık</span><span>WhatsApp · onaydan sonra eklenir</span><button class="btn" id="testmsg">Deneme bildirimi gönder</button></div>
+  <h3 class="h3">Aktif alarmlar</h3>
+  <ul class="list" id="alist"></ul>
+  <h3 class="h3" style="margin-top:18px">Alarm kuralları</h3>
+  <p class="note">Sınır değerini kendiniz değiştirebilirsiniz; sistem hemen yeni sınıra göre çalışır.</p>
+  <div class="tw"><table><thead><tr><th>Makine</th><th>Veri</th><th class="n">Şu an</th><th class="n">Sınır</th></tr></thead><tbody id="rules"></tbody></table></div>
+  <h3 class="h3" style="margin-top:18px">Alarm geçmişi</h3>
+  <ul class="list" id="ahist"></ul>
+</section>
+
+<style>
+.bar{height:10px;border-radius:9px;background:var(--panel);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:9px}
+.phone{width:min(340px,100%);margin:0 auto;border:10px solid #1b1f23;border-radius:34px;background:var(--bg);overflow:hidden;box-shadow:0 18px 40px -20px rgba(0,0,0,.45)}
+.phone .ph-top{background:var(--brand);color:var(--brand-ink);padding:14px 16px 12px;font-size:13px}
+.phone .ph-top b{display:block;font-size:16px}
+.msg{margin:12px;background:var(--panel);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
+.formula{font-size:15px;background:var(--panel);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+</style>
+<section class="view" id="v-verim" hidden>
+  <h2 class="h2">Verim raporu</h2>
+  <p class="sub">Bu vardiyanın verimi, duruş nedenleri ve her sabah 08:00'de gelen özet.</p>
+  <p class="formula"><b>Verim (OEE)</b> = Kullanılabilirlik × Performans × Kalite. Yani: ne kadar çalıştı × ne kadar hızlı çalıştı × ne kadar sağlam üretti.</p>
+  <div class="tw"><table><thead><tr><th>Makine</th><th class="n">Kullanılabilirlik</th><th class="n">Performans</th><th class="n">Kalite</th><th>Verim (OEE)</th><th class="n">Üretim</th></tr></thead><tbody id="oee"></tbody></table></div>
+  <div class="two">
+    <div><h3 class="h3">Duruş nedenleri (bu vardiya)</h3><div id="reasons"></div></div>
+    <div><h3 class="h3">Sabah raporu, telefonda</h3><div class="phone"><div class="ph-top"><b id="rbot">DMR Akıllı Paket Bot</b>Telegram · 08:00</div><div class="msg" id="rmsg"></div></div></div>
+  </div>
+</section>
+
+<style>
+.scanbar{display:none}
+.scan .scanbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:var(--panel);border-left:4px solid var(--brand);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.scanbar p{margin:0;font-size:14px;flex:1 1 240px}
+.scan .qhint{display:none}
+.idwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:18px;align-items:start}
+@media(max-width:860px){.idwrap{grid-template-columns:minmax(0,1fr)}}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.qr{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);text-align:center}
+.qr[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.qr .q{background:#fff;border-radius:8px;padding:6px;display:grid;place-items:center;aspect-ratio:1}
+.qr .q svg{width:100%;height:100%}
+.qr b{display:block;margin-top:8px;font-size:14px}
+.ptabs{display:flex;border-bottom:1px solid var(--line)}
+.ptabs button{flex:1;border:0;background:none;padding:10px 4px;font-size:12.5px;font-weight:600;color:var(--mute);min-height:44px}
+.ptabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)}
+.pbody{padding:12px 14px 16px;min-height:330px;font-size:14px}
+details{border-bottom:1px solid var(--line);padding:8px 0}
+summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.chat{display:grid;gap:8px;max-height:260px;overflow-y:auto;margin-bottom:8px}
+.me{justify-self:end;background:var(--brand);color:var(--brand-ink);border-radius:14px 14px 4px 14px;padding:8px 12px;max-width:85%}
+.bot{background:var(--panel);border-radius:14px 14px 14px 4px;padding:10px 12px;max-width:95%}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.qchips button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 10px;font-size:12.5px}
+.in{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin:8px 0 4px}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{margin:0 0 12px;position:relative}
+@media(max-width:860px){.scan .idwrap>.phone{order:-1}}
+.tl li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+</style>
+<section class="view" id="v-kimlik" hidden>
+  <div class="scanbar"><p>Bu sayfayı makinenin üzerindeki QR kodu okutarak açtınız. Operatör ve servis ekibi kılavuza, arıza asistanına ve servis formuna buradan ulaşır.</p><button class="btn pri" id="seeall">Tüm sistemi gör</button></div>
+  <h2 class="h2">Dijital makine kimliği</h2>
+  <p class="sub">Her makinenin üzerine bir QR kod yapıştırılır. Telefon kamerasıyla okutan kişi kılavuza, arıza asistanına ve servis formuna ulaşır.</p>
+  <p class="hint qhint">Deneyin: telefonunuzun kamerasını aşağıdaki QR kodlardan birine tutun; o makinenin sayfası telefonunuzda açılır. Bilgisayarda bir koda tıklarsanız sağdaki telefon görünümünde açılır.</p>
+  <div class="idwrap">
+    <div>
+      <div class="qrgrid" id="qrs"></div>
+      <h3 class="h3" style="margin-top:18px">Gelen servis talepleri</h3>
+      <ul class="list" id="tickets"></ul>
+    </div>
+    <div class="phone" id="pphone">
+      <div class="ph-top"><b id="pt-name">-</b><span id="pt-sub">-</span></div>
+      <div class="ptabs" role="tablist" id="ptabs"></div>
+      <div class="pbody" id="pbody"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+.mbars{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:8px}
+.mbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mute);height:100%;justify-content:flex-end}
+.mbars i{display:block;width:100%;background:var(--brand);border-radius:6px 6px 0 0;opacity:.85}
+</style>
+<section class="view" id="v-gunes" hidden>
+  <h2 class="h2">Güneş enerjisi santrali</h2>
+  <p class="sub" id="ginfo">Örnek Lojistik A.Ş. · çatı GES 250 kWp · örnek veri</p>
+  <p class="hint">Kesikli çizgi bugün beklenen üretimi, renkli çizgi şu ana kadar gerçekleşen üretimi gösterir. Güneş battıktan sonra üretim sıfıra iner.</p>
+  <div class="kpis" id="gkpis"></div>
+  <div class="fig"><svg id="gchart" aria-label="Bugünkü güç eğrisi"></svg></div>
+  <div class="inv" id="ginv"></div>
+  <h3 class="h3" style="margin-top:18px">Aylık üretim (kWh)</h3>
+  <div class="mbars" id="gmonth"></div>
+</section>
+<footer class="foot"><p>Bu sayfa bir örnek uygulamadır; makine adları ve rakamlar temsilidir.</p><p>Hazırlayan: <b>DEEP REKLAM</b> · Abdullah Yılmaz · <a href="tel:+905333163270">0533 316 32 70</a> · <a href="https://deep-reklam.com">deep-reklam.com</a></p></footer>
+</main>
+
+<style>
+.toasts{position:fixed;top:12px;right:12px;display:grid;gap:8px;z-index:20;width:min(360px,calc(100vw - 24px))}
+.toast{background:light-dark(#fff,#1d2328);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 14px 34px -14px rgba(0,0,0,.45);display:grid;grid-template-columns:36px 1fr;gap:10px;animation:tin .35s ease-out}
+@keyframes tin{from{transform:translateY(-14px);opacity:0}}
+.toast .ic{width:36px;height:36px;border-radius:50%;background:#229ed9;display:grid;place-items:center}
+.toast small{color:var(--mute);font-size:12px}
+.toast b{display:block;font-size:14px}
+.toast p{margin:2px 0 0;font-size:13.5px}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.foot p{margin:3px 0}.foot a{color:inherit}
+.guide{position:fixed;inset:0;z-index:30;background:rgba(10,14,18,.55);display:grid;place-items:center;padding:16px}
+.guide[hidden]{display:none}
+.gcard:focus{outline:none}
+.scan .scen{display:none}
+.gcard{background:var(--bg);color:var(--ink);border-radius:18px;max-width:540px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:22px 22px 16px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+.gk{margin:0;color:var(--brand);font-weight:700;font-size:13.5px}
+.gt{margin:2px 0 8px;font-size:24px;line-height:1.15}
+.gl{margin:0 0 12px;color:var(--mute);font-size:14.5px;line-height:1.5}
+.gs{margin:0 0 8px;font-size:14px;font-weight:600}
+.gsteps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;counter-reset:g}
+.gstep{width:100%;display:grid;grid-template-columns:28px 1fr;gap:1px 10px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;align-items:center}
+.gstep:hover{border-color:var(--mute)}
+.gstep::before{counter-increment:g;content:counter(g);grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+.gstep b{font-size:14.5px}.gstep span{font-size:13.5px;color:var(--mute)}
+.gtip{font-size:13.5px;background:light-dark(#fff6e0,#2a2414);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.gbtn{width:100%;font-size:16px}
+.gfoot{margin:10px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+.scen{position:fixed;left:12px;bottom:12px;z-index:15}
+.scen>button{border:0;background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 16px;min-height:44px;font-weight:600;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+.scen .panel{position:absolute;bottom:54px;left:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;width:250px;box-shadow:0 14px 34px -14px rgba(0,0,0,.45)}
+.scen .panel[hidden]{display:none}
+</style>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="guide" id="guide" hidden><div class="gcard" role="dialog" aria-modal="true" aria-labelledby="g-t" tabindex="-1"><p class="gk" id="g-k">-</p><h2 class="gt" id="g-t">Hoş geldiniz</h2><p class="gl">Bu sayfa, makinelere eklenecek akıllı izleme sisteminin çalışan bir örneğidir. Makine adları ve rakamlar temsilidir; gerçek sistemde bilgiler doğrudan makineden gelir.</p><p class="gs">Nasıl incelenir? Bir başlığa dokunarak doğrudan o bölüme gidebilirsiniz:</p><ol class="gsteps" id="g-steps"></ol><p class="gtip">İpucu: Sol alttaki <b>Kendiniz deneyin</b> düğmesiyle bir alarm oluşturup telefona giden mesajı görebilirsiniz.</p><button class="btn pri gbtn" id="g-ok">İncelemeye başla</button><p class="gfoot">Hazırlayan: DEEP REKLAM · Abdullah Yılmaz · 0533 316 32 70</p></div></div>
+<div class="scen">
+  <div class="panel" id="spanel" hidden>
+    <b style="font-size:13px">Ne olur? Kendiniz görün:</b>
+    <button class="btn" id="s-alarm">Bir alarm oluştur</button>
+    <button class="btn" id="s-stop">Bir makineyi durdur</button>
+    <button class="btn" id="s-reset">Her şeyi normale döndür</button>
+    <button class="btn" id="s-speed">Zamanı hızlandır (×1)</button>
+  </div>
+  <button id="s-open" aria-expanded="false">Kendiniz deneyin</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="window.__qr&&window.__qr()"></script>
+<script>
+{
+const DEMO_URL = "https://deep-reklam.com/demo/dmr/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = (n, d = 0) => Number(n).toLocaleString('tr-TR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = x => '%' + nf(x * 100, 0);
+const hm = d => d.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let R = rng(7);
+const gauss = () => (R() + R() + R() - 1.5) / 1.5;
+
+const S = (k, l, u, base, noise, lim, d = 1) => ({k, l, u, base, noise, lim, d});
+const BRANDS = {
+  dmr: {name: 'DMR Tekno', product: 'DMR Akıllı Makine', bot: 'DMR Akıllı Paket Bot', service: 'DMR servis ekibi', color: '#8c1d18', machines: [
+    {id: 'prs-01', code: 'PRS-01', name: 'Otomatik Hassas Pres', model: 'HP-60', serial: 'DMR-24-0147', year: 2024, customer: 'Örnek Seramik A.Ş.', rate: 900, unit: 'adet', sig: [S('temp', 'Hidrolik yağ sıcaklığı', '°C', 52, .5, 65), S('press', 'Hidrolik basınç', 'bar', 180, 2.5, 210, 0), S('cur', 'Motor akımı', 'A', 18, .4, 24)]},
+    {id: 'mks-02', code: 'MKS-02', name: 'Turbo Mikser', model: 'TM-500', serial: 'DMR-23-0098', year: 2023, customer: 'Örnek Kimya Ltd.', rate: 12, unit: 'parti', sig: [S('cur', 'Motor akımı', 'A', 32, .6, 40), S('rpm', 'Devir', 'dev/dk', 1450, 8, 1600, 0), S('temp', 'Karışım sıcaklığı', '°C', 38, .4, 55)]},
+    {id: 'frn-03', code: 'FRN-03', name: 'Endüstriyel Fırın', model: 'EF-1300', serial: 'DMR-22-0061', year: 2022, customer: 'Örnek Cam San.', rate: 40, unit: 'tepsi', sig: [S('temp', 'Fırın sıcaklığı', '°C', 1250, 2.5, 1290, 0), S('kw', 'Güç tüketimi', 'kW', 85, 1.5, 110, 0)]},
+    {id: 'trt-04', code: 'TRT-04', name: 'Tartım ve Etiketleme', model: 'TE-200', serial: 'DMR-25-0012', year: 2025, customer: 'Örnek Gıda A.Ş.', rate: 1800, unit: 'paket', sig: [S('dev', 'Ağırlık sapması', 'g', 1.2, .12, 3), S('rej', 'Ret oranı', '%', .8, .08, 2.5)]},
+    {id: 'plt-05', code: 'PLT-05', name: 'Paletleme Makinesi', model: 'PL-12', serial: 'DMR-24-0203', year: 2024, customer: 'Örnek Seramik A.Ş.', rate: 24, unit: 'palet', sig: [S('cur', 'Motor akımı', 'A', 14, .35, 20), S('cyc', 'Çevrim süresi', 'sn', 150, 2, 180, 0)]},
+  ]},
+};
+const FAULTS = [
+  {c: 'E-01', t: 'Acil stop basılı', why: 'Acil stop butonlarından biri basılı veya devresi açık.', fix: ['Makinenin etrafında tehlike olmadığından emin olun.', 'Basılı acil stop butonunu çevirerek bırakın.', 'Operatör panelinden alarmı onaylayıp makineyi yeniden başlatın.'], kw: ['acil', 'stop']},
+  {c: 'E-07', t: 'Koruyucu kapı açık', why: 'Koruyucu kapı veya kapak kapalı değil; güvenlik switchi sinyal vermiyor.', fix: ['Kapı ve kapakları tam kapatın.', 'Switch üzerinde kir veya hasar olup olmadığına bakın.', 'Sorun sürerse servis talebi oluşturun; switchi köprülemeyin.'], kw: ['kapı', 'kapak', 'switch']},
+  {c: 'E-12', t: 'Aşırı sıcaklık', why: 'Sıcaklık çalışma sınırının üstüne çıktı; soğutma yetersiz veya yağ/filtre kirli olabilir.', fix: ['Makineyi boşta çalıştırıp 10 dakika soğumasını bekleyin.', 'Fan ve soğutucu yüzeylerinin temiz olduğunu kontrol edin.', 'Yağ seviyesini ve filtreyi kılavuzdaki bakım bölümüne göre kontrol edin.'], kw: ['sıcak', 'ısın', 'sicak', 'isin', 'yağ']},
+  {c: 'E-15', t: 'Motor aşırı akım', why: 'Motor normalden fazla akım çekiyor; aşırı yük, sıkışma veya rulman sorunu olabilir.', fix: ['Makineyi durdurun ve sıkışan ürün veya parça olup olmadığına bakın.', 'Yükü azaltıp yeniden deneyin.', 'Tekrarlarsa motoru zorlamayın, servis talebi oluşturun.'], kw: ['akım', 'akim', 'motor', 'zorlan']},
+  {c: 'E-21', t: 'Basınç veya hız sınır dışı', why: 'Basınç ya da hız ayarlanan aralığın dışında; hava/hidrolik besleme veya ayar sorunu olabilir.', fix: ['Hava veya hidrolik besleme basıncını kontrol edin.', 'Operatör panelindeki reçete ayarını kılavuzdaki değerlerle karşılaştırın.', 'Kaçak sesi veya sızıntı varsa makineyi durdurup servis çağırın.'], kw: ['basınç', 'basinc', 'hız', 'hiz', 'devir', 'sapma']},
+  {c: 'E-30', t: 'Haberleşme hatası', why: 'PLC ile bir modül veya ara cihaz arasındaki bağlantı koptu.', fix: ['Ethernet ve haberleşme kablolarının yerinde olduğunu kontrol edin.', 'Ara cihazın ışıklarına bakın; sönükse beslemesini kontrol edin.', 'Makineyi kapatıp açmadan önce servis ekibine haber verin.'], kw: ['haberleş', 'bağlantı', 'baglanti', 'internet', 'kablo']},
+];
+const REASONS = ['Malzeme bekleme', 'Ürün/kalıp değişimi', 'Operatör yok', 'Kısa arıza', 'Planlı bakım'];
+
+let brand = 'dmr', B, M, events = [], alarms = [], tickets = [], reasons = {}, speed = 1, simT = 0, tick = 0, view = 'genel', selM = null, selSig = 0, idM = null, ptab = 'kilavuz', chat = {}, ticketNo = 142;
+const SHIFT = 6 * 3600;
+
+function setup(b){
+  brand = b; B = BRANDS[b]; R = rng(11);
+  document.documentElement.style.setProperty('--brand', B.color);
+  events = []; alarms = []; reasons = {}; REASONS.forEach(r => reasons[r] = 0); simT = 0;
+  M = B.machines.map(m => {
+    const av = .82 + R() * .11, pf = .86 + R() * .1, q = .975 + R() * .02;
+    const run = SHIFT * av, made = m.rate / 3600 * run * pf;
+    const s = {state: 'run', vals: {}, hist: {}, run, stop: SHIFT - run, good: Math.round(made * q), scrap: Math.round(made * (1 - q)), acc: 0, pf, q, until: 0, reason: '', forced: null, forcedUntil: 0};
+    m.sig.forEach(g => { s.vals[g.k] = g.base + gauss() * g.noise; s.hist[g.k] = Array.from({length: 90}, () => g.base + gauss() * g.noise * 1.4); });
+    let left = SHIFT - run; REASONS.forEach((r, i) => { const part = i === REASONS.length - 1 ? left : left * (.25 + R() * .3); reasons[r] += part; left -= part; });
+    m.yesterday = {made: Math.round(m.rate * 7.5 * (.8 + R() * .12)), oee: .72 + R() * .14};
+    return Object.assign(m, {s});
+  });
+  const now = new Date();
+  M.forEach((m, i) => log(m, 'info', 'Vardiya başladı, makine çalışıyor', new Date(now - (SHIFT - i * 120) * 1000)));
+  log(M[1], 'stop', 'Kısa duruş: malzeme bekleme (6 dk)', new Date(now - 2.2 * 3600e3));
+  const r8 = new Date(); r8.setHours(8, 0, 0, 0); if (r8 > now) r8.setDate(r8.getDate() - 1);
+  log(M[0], 'info', 'Sabah raporu Telegram ile gönderildi', r8);
+  events.sort((a, b) => b.t - a.t);
+  selM = M[0].id; idM = M[0].id; selSig = 0; chat = {};
+  $('#pname').textContent = B.product; $('#pfirm').textContent = B.name + ' · canlı makine izleme';
+  $('#rbot').textContent = B.bot;
+  buildTabs(); buildRules(); renderAll(true);
+}
+function log(m, type, text, t = new Date()){ events.unshift({t, m: m ? m.code : '', type, text}); events.length = Math.min(events.length, 60); }
+
+const TABS = [['genel', 'Genel bakış'], ['makine', 'Makine'], ['alarm', 'Alarmlar'], ['verim', 'Verim raporu'], ['kimlik', 'Makine kimliği'], ['gunes', 'Güneş enerjisi']];
+function buildTabs(){
+  $('#tabs').innerHTML = TABS.filter(t => t[0] !== 'gunes' || B.solar).map(t => `<button role="tab" data-v="${t[0]}" aria-selected="${t[0] === view}">${t[1]}</button>`).join('');
+  if (view === 'gunes' && !B.solar) show('genel');
+}
+function show(v){
+  view = v;
+  document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'v-' + v);
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  renderAll(true);
+}
+
+function oee(m){
+  const s = m.s, A = s.run / (s.run + s.stop), ideal = m.rate / 3600 * s.run, P = ideal ? Math.min(1, (s.good + s.scrap) / ideal) : 0, Q = (s.good + s.scrap) ? s.good / (s.good + s.scrap) : 1;
+  return {A, P, Q, O: A * P * Q};
+}
+const st = m => m.s.state === 'run' ? ['run', 'Çalışıyor'] : m.s.state === 'alarm' ? ['alarm', 'Alarm'] : ['stop', 'Duruşta'];
+const pill = m => { const [c, t] = st(m); return `<span class="pill ${c}">${t}</span>`; };
+const fv = (g, v) => nf(v, g.d) + ' ' + g.u;
+
+function step(){
+  const dt = speed; simT += dt; tick++;
+  const now = new Date();
+  M.forEach(m => {
+    const s = m.s;
+    if (s.forced && simT > s.forcedUntil) s.forced = null;
+    if (s.state === 'stop' && simT >= s.until){ s.state = 'run'; log(m, 'info', 'Makine yeniden çalışmaya başladı'); }
+    if (s.state !== 'stop' && !s.forced && R() < .0012 * dt){ startStop(m, REASONS[Math.floor(R() * 4)], 40 + R() * 120, false); }
+    if (s.state === 'stop'){ s.stop += dt; reasons[s.reason] = (reasons[s.reason] || 0) + dt; }
+    else { s.run += dt; s.acc += m.rate / 3600 * dt * s.pf * (.97 + R() * .06); while (s.acc >= 1){ s.acc -= 1; if (R() < 1 - s.q) s.scrap++; else s.good++; } }
+    m.sig.forEach((g, i) => {
+      let target = g.base, k = .12;
+      if (s.state === 'stop') target = ['A', 'kW', 'dev/dk'].includes(g.u) ? g.base * .1 : g.u === '°C' ? g.base * .98 : g.base;
+      if (s.forced === g.k){ target = g.lim * 1.08; k = .28; }
+      s.vals[g.k] += (target - s.vals[g.k]) * k + gauss() * g.noise * Math.sqrt(dt);
+      const h = s.hist[g.k]; h.push(s.vals[g.k]); if (h.length > 90) h.shift();
+      const key = m.id + ':' + g.k, act = alarms.find(a => a.key === key && !a.done);
+      if (s.vals[g.k] > g.lim && !act){
+        const a = {key, m: m.code, name: m.name, sig: g.l, val: s.vals[g.k], lim: g.lim, g, t: now, seen: false, done: false};
+        alarms.unshift(a); if (s.state !== 'stop') s.state = 'alarm';
+        log(m, 'alarm', `${g.l} ${fv(g, a.val)}, sınır ${fv(g, g.lim)}`);
+        toast(`${m.code} · ${m.name}`, `${g.l} ${fv(g, a.val)}. Sınır ${fv(g, g.lim)}. Müşteri: ${m.customer}.`);
+      } else if (act && s.vals[g.k] < g.lim * .97){
+        act.done = true; act.end = now; log(m, 'info', `${g.l} normale döndü`);
+        if (!alarms.some(a => !a.done && a.key.startsWith(m.id + ':')) && s.state === 'alarm') s.state = 'run';
+      }
+    });
+  });
+  $('#clock').textContent = new Date().toLocaleTimeString('tr-TR');
+  if (!pdown) renderAll(false);
+}
+function startStop(m, reason, secs, notify){
+  const s = m.s; s.state = 'stop'; s.reason = reason; s.until = simT + secs;
+  log(m, 'stop', `Duruş: ${reason.toLowerCase()}`);
+  if (notify) toast(`${m.code} · ${m.name}`, `Makine durdu: ${reason.toLowerCase()}. Üretim bekliyor.`);
+}
+
+function toast(title, text){
+  const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.5 2.8 11.7c-1 .4-1 1.8.1 2.1l4.6 1.4 1.8 5.5c.3.8 1.3 1 1.9.4l2.6-2.4 4.7 3.5c.7.5 1.7.1 1.9-.7l3.2-15c.2-1.1-.9-2-1.9-1.6zM9.6 14.9l-.5 3.6-1.3-4.1 9.4-6.2z"/></svg></div><div><small>Telegram · ${esc(B.bot)} · şimdi</small><b>${esc(title)}</b><p>${esc(text)}</p></div>`;
+  el.onclick = () => el.remove();
+  const box = $('#toasts'); box.prepend(el); while (box.children.length > 3) box.lastChild.remove();
+  setTimeout(() => el.remove(), 7000);
+}
+
+function spark(m, g){
+  const h = m.s.hist[g.k], lo = Math.min(...h, g.base * .8), hi = Math.max(...h, g.lim), W = 240, H = 42;
+  const pts = h.map((v, i) => `${(i / (h.length - 1) * W).toFixed(1)},${(H - 3 - (v - lo) / (hi - lo || 1) * (H - 6)).toFixed(1)}`).join(' ');
+  const ly = (H - 3 - (g.lim - lo) / (hi - lo || 1) * (H - 6)).toFixed(1);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${ly}" y2="${ly}" stroke="var(--alarm)" stroke-dasharray="4 4" stroke-width="1" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="${m.s.state === 'alarm' ? 'var(--alarm)' : 'var(--brand)'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function renderAll(full){
+  if (view === 'genel') renderGenel();
+  if (view === 'makine') renderMakine(full);
+  if (view === 'alarm') renderAlarm(full);
+  if (view === 'verim' && (full || tick % 3 === 0)) renderVerim();
+  if (view === 'kimlik' && full) renderKimlik();
+  if (view === 'kimlik' && !full && tick % 2 === 0) renderTickets();
+  if (view === 'gunes' && (full || tick % 5 === 0)) renderGunes();
+}
+function kpiHtml(list){ return list.map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join(''); }
+function renderGenel(){
+  const run = M.filter(m => m.s.state === 'run').length, stop = M.filter(m => m.s.state === 'stop').length, act = alarms.filter(a => !a.done).length;
+  const avg = M.reduce((a, m) => a + oee(m).O, 0) / M.length, down = M.reduce((a, m) => a + m.s.stop, 0) / 60;
+  $('#kpis').innerHTML = kpiHtml([[run + ' / ' + M.length, 'Çalışan makine'], [stop, 'Duruşta'], [act, 'Aktif alarm'], [pct(avg), 'Ortalama verim (OEE)'], [nf(down) + ' dk', 'Bu vardiya toplam duruş']]);
+  $('#cards').innerHTML = M.map(m => { const g = m.sig[0], o = oee(m); return `<button class="card" data-m="${m.id}"><div class="row"><h3>${esc(m.code)} · ${esc(m.name)}</h3></div><div class="row" style="margin-top:4px"><span class="c">${esc(m.customer)}</span>${pill(m)}</div>${spark(m, g)}<div class="row"><div><div class="c">${esc(g.l)}</div><div class="big">${fv(g, m.s.vals[g.k])}</div></div><div style="text-align:right"><div class="c">Bugün · verim</div><div class="big">${nf(m.s.good)} <span class="c">${esc(m.unit)}</span></div><div class="c">${pct(o.O)}</div></div></div></button>`; }).join('');
+  $('#events').innerHTML = events.slice(0, 8).map(evHtml).join('');
+}
+const evHtml = e => `<li><time>${hm(e.t)}</time><span><b>${esc(e.m)}</b> ${esc(e.text)}</span></li>`;
+
+function renderMakine(full){
+  const m = M.find(x => x.id === selM) || M[0], s = m.s, o = oee(m);
+  if (full){
+    $('#mchips').innerHTML = M.map(x => `<button data-sel="${x.id}" aria-pressed="${x.id === m.id}">${esc(x.code)}</button>`).join('');
+    $('#mname').textContent = `${m.code} · ${m.name}`;
+    $('#minfo').textContent = `Model ${m.model} · Seri no ${m.serial} · ${m.customer}`;
+  }
+  $('#mstate').innerHTML = pill(m);
+  $('#mkpis').innerHTML = kpiHtml([[nf(s.good) + ' ' + m.unit, 'Bugün üretilen'], [nf(s.scrap), 'Hatalı'], [pct(o.O), 'Verim (OEE)'], [nf(s.stop / 60) + ' dk', 'Duruş süresi']]);
+  $('#msig').innerHTML = m.sig.map((g, i) => { const v = s.vals[g.k], r = Math.min(1, v / g.lim); return `<button class="sigt" data-sig="${i}" aria-pressed="${i === selSig}"><div class="c">${esc(g.l)}</div><div class="big">${fv(g, v)}</div><div class="c">Sınır ${fv(g, g.lim)}</div><div class="meter"><i style="width:${(r * 100).toFixed(0)}%;background:${v > g.lim ? 'var(--alarm)' : r > .9 ? 'var(--stop)' : 'var(--run)'}"></i></div></button>`; }).join('');
+  drawChart(m, m.sig[selSig] || m.sig[0]);
+  $('#mevents').innerHTML = events.filter(e => e.m === m.code).slice(0, 8).map(evHtml).join('') || '<li>Henüz olay yok</li>';
+}
+function drawChart(m, g){
+  const svg = $('#mchart'), bb = svg.getBoundingClientRect(), W = bb.width || 600, H = bb.height || 260, h = m.s.hist[g.k];
+  const lo = Math.min(...h, g.base * .9), hi = Math.max(...h, g.lim * 1.04), pl = W < 520 ? 44 : 56, pr = 12, pt = 16, pb = 26;
+  const X = i => pl + i / (h.length - 1) * (W - pl - pr), Y = v => pt + (1 - (v - lo) / (hi - lo || 1)) * (H - pt - pb);
+  const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${nf(v, g.d)}</text><line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`).join('');
+  const line = h.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `${ticks}<line x1="${pl}" x2="${W - pr}" y1="${Y(g.lim)}" y2="${Y(g.lim)}" stroke="var(--alarm)" stroke-dasharray="6 5"/><text x="${W - pr}" y="${Y(g.lim) - 6}" text-anchor="end" font-size="11.5" fill="var(--alarm)">Sınır ${fv(g, g.lim)}</text><polyline points="${line}" fill="none" stroke="${m.s.state === 'alarm' ? 'var(--alarm)' : 'var(--brand)'}" stroke-width="2.2"/><circle cx="${X(h.length - 1)}" cy="${Y(h.at(-1))}" r="4" fill="var(--brand)"/><text x="${pl}" y="${H - 8}" font-size="11" fill="var(--mute)">90 sn önce</text><text x="${W - pr}" y="${H - 8}" text-anchor="end" font-size="11" fill="var(--mute)">şimdi · ${esc(g.l)}</text>`;
+}
+const ro = new ResizeObserver(() => { if (view === 'makine') { const m = M.find(x => x.id === selM); if (m) drawChart(m, m.sig[selSig] || m.sig[0]); } if (view === 'gunes') renderGunes(); });
+ro.observe($('#mfig')); ro.observe($('#gchart'));
+
+function buildRules(){
+  $('#rules').innerHTML = M.flatMap(m => m.sig.map((g, i) => `<tr><td>${esc(m.code)}</td><td>${esc(g.l)}</td><td class="n" id="rv-${m.id}-${i}">-</td><td class="n"><input class="lim" type="number" step="any" value="${g.lim}" data-m="${m.id}" data-i="${i}" aria-label="${esc(m.code + ' ' + g.l)} sınırı"> ${esc(g.u)}</td></tr>`)).join('');
+}
+function renderAlarm(full){
+  const act = alarms.filter(a => !a.done);
+  $('#alist').innerHTML = act.map(a => `<li style="background:color-mix(in srgb,var(--alarm) 10%,var(--panel))"><time>${hm(a.t)}</time><span style="flex:1"><b>${esc(a.m)}</b> ${esc(a.sig)} ${fv(a.g, a.val)}, sınır ${fv(a.g, a.lim)}</span>${a.seen ? '<span class="note">Görüldü</span>' : `<button class="btn" data-seen="${esc(a.key)}">Gördüm</button>`}</li>`).join('') || '<li>Aktif alarm yok. Sunum için "Senaryo" düğmesinden alarm oluşturabilirsiniz.</li>';
+  M.forEach(m => m.sig.forEach((g, i) => { const c = document.getElementById(`rv-${m.id}-${i}`); if (c) c.textContent = fv(g, m.s.vals[g.k]); }));
+  $('#ahist').innerHTML = alarms.filter(a => a.done).slice(0, 10).map(a => `<li><time>${hm(a.t)}</time><span><b>${esc(a.m)}</b> ${esc(a.sig)} sınırı aştı; ${hm(a.end)} normale döndü</span></li>`).join('') || '<li>Bu vardiyada kapanan alarm yok</li>';
+}
+
+function renderVerim(){
+  $('#oee').innerHTML = M.map(m => { const o = oee(m); return `<tr><td><b>${esc(m.code)}</b> ${esc(m.name)}</td><td class="n">${pct(o.A)}</td><td class="n">${pct(o.P)}</td><td class="n">${pct(o.Q)}</td><td><div class="row"><div class="bar" style="flex:1"><i style="width:${(o.O * 100).toFixed(0)}%"></i></div><b>${pct(o.O)}</b></div></td><td class="n">${nf(m.s.good)} ${esc(m.unit)}</td></tr>`; }).join('');
+  const rs = Object.entries(reasons).sort((a, b) => b[1] - a[1]), mx = rs[0][1] || 1;
+  $('#reasons').innerHTML = rs.map(([r, v]) => `<div style="margin-bottom:10px"><div class="row"><span>${esc(r)}</span><b>${nf(v / 60)} dk</b></div><div class="bar"><i style="width:${(v / mx * 100).toFixed(0)}%"></i></div></div>`).join('');
+  const tot = M.reduce((a, m) => a + m.yesterday.oee, 0) / M.length, worst = REASONS[0];
+  $('#rmsg').innerHTML = `<b>Günaydın! Dünün özeti</b><br>${M.map(m => `${esc(m.code)}: ${nf(m.yesterday.made)} ${esc(m.unit)} · verim ${pct(m.yesterday.oee)}`).join('<br>')}<br><br>Ortalama verim: <b>${pct(tot)}</b><br>En uzun duruş nedeni: ${esc(worst.toLowerCase())}<br>Açık servis talebi: ${tickets.filter(t => t.open).length}`;
+}
+
+function qrSvg(text){
+  if (typeof qrcode === 'undefined') return `<svg viewBox="0 0 29 29"><rect width="29" height="29" fill="#fff"/><text x="14.5" y="16" font-size="4" text-anchor="middle" fill="#333">QR</text></svg>`;
+  const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-label="QR kod"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+}
+const qrText = m => DEMO_URL ? `${DEMO_URL}#kimlik-${m.id}` : `DEMO ${m.code} ${m.serial}`;
+function renderKimlik(){
+  $('#qrs').innerHTML = M.map(m => `<button class="qr" data-id="${m.id}" aria-pressed="${m.id === idM}"><div class="q">${qrSvg(qrText(m))}</div><b>${esc(m.code)}</b><span class="note">${esc(m.name)}</span></button>`).join('');
+  renderPhone(); renderTickets();
+}
+window.__qr = () => { if (view === 'kimlik') renderKimlik(); };
+function renderTickets(){
+  $('#tickets').innerHTML = tickets.map(t => `<li><time>${hm(t.t)}</time><span><b>${esc(t.no)}</b> ${esc(t.m)} · ${esc(t.firm)} · ${esc(t.txt)}</span></li>`).join('') || '<li>Henüz talep yok. Telefondaki "Servis" sekmesinden bir talep oluşturun.</li>';
+}
+const PT = [['kilavuz', 'Kılavuz'], ['asistan', 'Arıza asistanı'], ['servis', 'Servis'], ['gecmis', 'Bakım']];
+function renderPhone(){
+  const m = M.find(x => x.id === idM) || M[0];
+  $('#pt-name').textContent = `${m.code} · ${m.name}`;
+  $('#pt-sub').textContent = `${B.product} · seri no ${m.serial}`;
+  $('#ptabs').innerHTML = PT.map(p => `<button role="tab" data-pt="${p[0]}" aria-selected="${p[0] === ptab}">${p[1]}</button>`).join('');
+  const body = $('#pbody');
+  if (ptab === 'kilavuz'){
+    body.innerHTML = `<p class="note" style="margin-top:0">Model ${esc(m.model)} · üretim yılı ${m.year} · müşteri ${esc(m.customer)}<br>Kılavuz makinenin ömrü boyunca bu adreste güncel kalır. Örnek içerik.</p>
+    <details open><summary>Güvenlik uyarıları</summary><ul><li>Bakım ve temizlikten önce enerjiyi kesin ve kilitleyin.</li><li>Koruyucu kapılar kapalı değilken makineyi çalıştırmayın.</li><li>Güvenlik switchlerini asla köprülemeyin.</li></ul></details>
+    <details><summary>Günlük kontrol</summary><ul><li>Acil stop butonlarını deneyin.</li><li>Sızıntı, gevşek kablo ve olağandışı ses kontrolü yapın.</li><li>Operatör panelindeki alarm geçmişine bakın.</li></ul></details>
+    <details><summary>Periyodik bakım</summary><ul><li>Haftalık: filtre ve fan temizliği.</li><li>Aylık: yağ seviyesi, kayış ve bağlantı kontrolü.</li><li>Yıllık: yetkili servis bakımı ve sensör kalibrasyonu.</li></ul></details>
+    <details><summary>Çalışma aralıkları</summary><ul>${m.sig.map(g => `<li>${esc(g.l)}: normal ${fv(g, g.base)}, sınır ${fv(g, g.lim)}</li>`).join('')}</ul></details>
+    <details><summary>Arıza kodları</summary><ul>${FAULTS.map(f => `<li><b>${f.c}</b> ${esc(f.t)}</li>`).join('')}</ul></details>`;
+  } else if (ptab === 'asistan'){
+    const c = chat[m.id] || (chat[m.id] = [{bot: true, html: `Merhaba, ben ${esc(m.code)} için arıza asistanıyım. Arıza kodunu veya sorunu yazın; kılavuzdan cevap vereyim.`}]);
+    body.innerHTML = `<div class="chat" id="chatbox">${c.map(x => `<div class="${x.bot ? 'bot' : 'me'}">${x.html}</div>`).join('')}</div><div class="qchips">${['E-12 ne demek?', 'Motor ısınıyor', 'Basınç düşük', 'Kapı uyarısı'].map(q => `<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><form id="askf" style="display:flex;gap:6px"><input class="in" id="askin" placeholder="Örn. E-15 veya motor zorlanıyor" aria-label="Soru"><button class="btn pri">Sor</button></form>`;
+    const cb = $('#chatbox'); cb.scrollTop = cb.scrollHeight;
+  } else if (ptab === 'servis'){
+    body.innerHTML = `<form id="srvf"><label for="sf-ad">Ad soyad</label><input class="in" id="sf-ad" required value="Ahmet Yılmaz"><label for="sf-firm">Firma</label><input class="in" id="sf-firm" required value="${esc(m.customer)}"><label for="sf-kod">Arıza kodu (biliyorsanız)</label><select class="in" id="sf-kod"><option value="">Bilmiyorum</option>${FAULTS.map(f => `<option>${f.c} ${esc(f.t)}</option>`).join('')}</select><label for="sf-txt">Sorun</label><textarea class="in" id="sf-txt" rows="3" required>Makine çalışırken sıcaklık uyarısı veriyor.</textarea><button class="btn pri" style="width:100%;margin-top:10px">Talebi gönder</button></form><p class="note">Talep ${esc(B.service)}ne anında düşer.</p>`;
+  } else {
+    body.innerHTML = `<ul class="tl"><li><b>Periyodik bakım</b><br><span class="note">Kasım 2026 · filtre ve yağ değişimi</span></li><li><b>Sensör kalibrasyonu</b><br><span class="note">Haziran 2026 · sıcaklık ve basınç sensörleri</span></li><li><b>Kurulum ve devreye alma</b><br><span class="note">${m.year} · ${esc(m.customer)}</span></li></ul><p class="note">Örnek kayıtlar.</p>`;
+  }
+}
+function answer(q){
+  const t = q.toLocaleLowerCase('tr-TR'), mc = t.match(/e\s*-?\s*(\d{1,2})/);
+  let f = mc ? FAULTS.find(x => x.c === 'E-' + mc[1].padStart(2, '0')) : null;
+  if (!f) f = FAULTS.find(x => x.kw.some(k => t.includes(k)));
+  if (!f) return `Bu konuda kılavuzda bilgi bulamadım. <button class="btn" data-goservis="1" style="margin-top:6px">Servis talebi oluştur</button>`;
+  return `<b>${f.c} · ${esc(f.t)}</b><br>${esc(f.why)}<ol style="margin:6px 0 6px 18px;padding:0">${f.fix.map(x => `<li>${esc(x)}</li>`).join('')}</ol>Çözülmezse: <button class="btn" data-goservis="${f.c} ${esc(f.t)}">Servis talebi oluştur</button>`;
+}
+
+function sunCurve(h){ const a = 7.4, b = 16.7; if (h <= a || h >= b) return 0; return Math.pow(Math.sin(Math.PI * (h - a) / (b - a)), 1.25); }
+function renderGunes(){
+  const now = new Date(), h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600, PMAX = 148;
+  const wob = 1 + Math.sin(simT / 7) * .03, p = PMAX * sunCurve(h) * wob;
+  let kwh = 0; for (let x = 7.4; x < Math.min(h, 16.7); x += 1 / 60) kwh += PMAX * sunCurve(x) / 60;
+  $('#gkpis').innerHTML = kpiHtml([[nf(p, 1) + ' kW', p > 0 ? 'Anlık güç' : 'Anlık güç (gece, üretim yok)'], [nf(kwh) + ' kWh', 'Bugün üretilen'], [nf(16200 + kwh) + ' kWh', 'Bu ay'], ['3 / 4', 'İnverter çalışıyor, 1 uyarı']]);
+  const svg = $('#gchart'), gb = svg.getBoundingClientRect(), W = gb.width || 600, H = gb.height || 260, pl = 46, pr = 12, pt = 14, pb = 26;
+  const X = x => pl + (x - 6) / 12 * (W - pl - pr), Y = v => pt + (1 - v / 160) * (H - pt - pb);
+  let d = '', dn = ''; for (let x = 6; x <= 18.001; x += .1){ const v = PMAX * sunCurve(x); d += `${X(x).toFixed(1)},${Y(v).toFixed(1)} `; if (x <= h) dn += `${X(x).toFixed(1)},${Y(v).toFixed(1)} `; }
+  const ticks = [6, 9, 12, 15, 18].filter(t => W > 520 || t % 6 === 0).map(t => `<text x="${X(t)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--mute)">${String(t).padStart(2, '0')}:00</text>`).join('');
+  const nx = Math.min(Math.max(h, 6), 18);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `${[0, 80, 160].map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v} kW</text>`).join('')}<polyline points="${d}" fill="none" stroke="var(--mute)" stroke-dasharray="4 4"/>${dn ? `<polyline points="${dn}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>` : ''}<line x1="${X(nx)}" x2="${X(nx)}" y1="${pt}" y2="${H - pb}" stroke="var(--ink)" stroke-opacity=".35"/><text x="${X(nx) + 6}" y="${pt + 12}" font-size="11.5" fill="var(--ink)">şimdi</text>${ticks}`;
+  const inv = [['İnverter 1', 'Çalışıyor', .26], ['İnverter 2', 'Çalışıyor', .25], ['İnverter 3', 'Uyarı: fan sıcaklığı yüksek', .23], ['İnverter 4', 'Çalışıyor', .26]];
+  $('#ginv').innerHTML = inv.map(([n, s, r]) => `<div class="kpi"><b>${nf(p * r, 1)} kW</b><span>${n} · <span style="color:${s === 'Çalışıyor' ? 'var(--run)' : 'var(--stop)'}">${s}</span></span></div>`).join('');
+  const months = [['Tem', 38400], ['Ağu', 36900], ['Eyl', 31200], ['Eki', 24800], ['Kas', 17900], ['Ara', 16200 + kwh]];
+  $('#gmonth').innerHTML = months.map(([mn, v]) => `<div><span>${nf(v / 1000, 1)} bin</span><i style="height:${(v / 40000 * 100).toFixed(0)}%"></i>${mn}</div>`).join('');
+}
+
+function flow(){
+  const box = (x, t) => `<g><rect x="${x}" y="40" width="68" height="40" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="${x + 34}" y="64" text-anchor="middle" font-size="11" fill="var(--ink)">${t}</text></g>`;
+  const ar = x => `<path d="M${x} 60h14" stroke="var(--mute)" stroke-width="1.5" marker-end="url(#ah)"/>`;
+  $('#flowsvg').innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>${box(2, 'Makine/PLC')}${ar(72)}${box(86, 'Ara cihaz')}${ar(156)}${box(170, 'Panel')}${ar(240)}${box(250, 'Telefon')}<text x="160" y="104" text-anchor="middle" font-size="10.5" fill="var(--mute)">yalnızca okuma · şifreli bağlantı</text>`;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'helpbtn'){ openGuide(); return; }
+  if (t.id === 'g-ok'){ closeGuide(); return; }
+  if (t.dataset.go){ closeGuide(); show(t.dataset.go); scrollTo(0, 0); return; }
+  if (t.id === 'seeall'){ document.body.classList.remove('scan'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} show('genel'); scrollTo(0, 0); return; }
+  if (t.dataset.v) show(t.dataset.v);
+  else if (t.dataset.m && t.classList.contains('card')){ selM = t.dataset.m; selSig = 0; show('makine'); }
+  else if (t.dataset.sel){ selM = t.dataset.sel; selSig = 0; renderMakine(true); }
+  else if (t.dataset.sig){ selSig = +t.dataset.sig; renderMakine(false); }
+  else if (t.dataset.seen){ const a = alarms.find(x => x.key === t.dataset.seen && !x.done); if (a) a.seen = true; renderAlarm(); }
+  else if (t.dataset.id){ idM = t.dataset.id; renderKimlik(); if (innerWidth < 860) $('#pphone').scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  else if (t.dataset.pt){ ptab = t.dataset.pt; renderPhone(); }
+  else if (t.dataset.q){ ask(t.dataset.q); }
+  else if (t.dataset.goservis){ ptab = 'servis'; renderPhone(); const k = t.dataset.goservis; if (k !== '1'){ const sel = $('#sf-kod'); [...sel.options].forEach(o => { if (o.text === k) sel.value = o.value; }); } }
+  else if (t.id === 'testmsg') toast('Deneme bildirimi', 'Bildirim kanalı çalışıyor. Bu mesaj panelden gönderildi.');
+  else if (t.id === 's-open'){ const p = $('#spanel'); p.hidden = !p.hidden; t.setAttribute('aria-expanded', !p.hidden); }
+  if (t.closest('#spanel') && t.id !== 's-speed'){ $('#spanel').hidden = true; $('#s-open').setAttribute('aria-expanded', 'false'); }
+  if (t.id === 's-alarm'){ const m = M.find(x => x.id === selM) || M[0]; m.s.forced = m.sig[0].k; m.s.forcedUntil = simT + 25; }
+  else if (t.id === 's-stop'){ const m = M.find(x => x.id === selM) || M[0]; startStop(m, 'Malzeme bekleme', 90, true); renderAll(true); }
+  else if (t.id === 's-reset'){ M.forEach(m => { m.s.forced = null; if (m.s.state === 'stop') m.s.until = simT; m.sig.forEach(g => m.s.vals[g.k] = g.base); }); alarms.forEach(a => { if (!a.done){ a.done = true; a.end = new Date(); } }); M.forEach(m => { if (m.s.state === 'alarm') m.s.state = 'run'; }); log(null, 'info', 'Tüm makineler normale döndü'); renderAll(true); }
+  else if (t.id === 's-speed'){ speed = speed === 1 ? 10 : 1; t.textContent = 'Zamanı hızlandır (×' + speed + ')'; }
+});
+document.addEventListener('input', e => {
+  const i = e.target; if (!i.classList.contains('lim')) return;
+  const v = parseFloat(i.value); if (!isFinite(v)) return;
+  const m = M.find(x => x.id === i.dataset.m); m.sig[+i.dataset.i].lim = v;
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'askf'){ const v = $('#askin').value.trim(); if (v) ask(v); }
+  if (e.target.id === 'srvf'){
+    const m = M.find(x => x.id === idM) || M[0], no = `ST-2026-0${ticketNo++}`;
+    tickets.unshift({no, m: m.code, firm: $('#sf-firm').value, txt: ($('#sf-kod').value ? $('#sf-kod').value + ': ' : '') + $('#sf-txt').value, t: new Date(), open: true});
+    log(m, 'info', `Yeni servis talebi ${no}`);
+    toast(`Yeni servis talebi · ${no}`, `${m.code} · ${$('#sf-firm').value}: ${$('#sf-txt').value}`);
+    $('#pbody').innerHTML = `<div class="bot" style="margin-top:8px"><b>Talebiniz alındı</b><br>Talep numaranız <b>${no}</b>. ${esc(B.service)} sizi en kısa sürede arayacak.</div><button class="btn" style="width:100%;margin-top:10px" data-pt="servis">Yeni talep</button>`;
+    renderTickets();
+  }
+});
+const GDESC = {genel: 'Bütün makineler tek ekranda: hangisi çalışıyor, hangisi duruyor.', makine: 'Bir makine seçin; sıcaklık, akım gibi değerleri canlı grafikte izleyin.', alarm: 'Bir değer sınırı aşınca yetkililerin telefonuna anında mesaj gider.', verim: "Her sabah 08:00'de dünün üretimi, verimi ve duruşları telefona gelir.", kimlik: 'Her makinenin QR kodu var; telefonla okutunca kılavuz, arıza asistanı ve servis formu açılır.', gunes: 'Çatıdaki güneş santralinin üretimi ve invertör durumu canlı izlenir.'};
+function openGuide(){ $('#g-k').textContent = B.product; $('#g-steps').innerHTML = TABS.filter(t => t[0] !== 'gunes' || B.solar).map(t => `<li><button class="gstep" data-go="${t[0]}"><b>${t[1]}</b><span>${GDESC[t[0]]}</span></button></li>`).join(''); $('#guide').hidden = false; const gc = $('.gcard'); gc.scrollTop = 0; gc.focus({preventScroll: true}); }
+function closeGuide(){ $('#guide').hidden = true; try { localStorage.setItem('rehber-' + brand, '1'); } catch (e) {} }
+function ask(q){
+  const m = M.find(x => x.id === idM) || M[0], c = chat[m.id] || (chat[m.id] = []);
+  c.push({bot: false, html: esc(q)}, {bot: true, html: answer(q)}); renderPhone();
+}
+function route(){
+  const h = location.hash.slice(1), mm = h.match(/^kimlik-([a-z]+-\d+)$/);
+  if (mm && B.machines.some(x => x.id === mm[1])){ idM = mm[1]; ptab = 'kilavuz'; document.body.classList.add('scan'); show('kimlik'); scrollTo(0, 0); }
+  else if (TABS.some(t => t[0] === h) && (h !== 'gunes' || B.solar)) show(h);
+}
+let pdown = false;
+document.addEventListener('pointerdown', () => pdown = true);
+document.addEventListener('pointerup', () => setTimeout(() => pdown = false, 60));
+$('#clock').textContent = new Date().toLocaleTimeString('tr-TR');
+flow(); setup('dmr'); route(); window.addEventListener('hashchange', route);
+setInterval(step, 1000);
+$('#guide').addEventListener('click', e => { if (e.target.id === 'guide') closeGuide(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#guide').hidden) closeGuide(); });
+let seen = false; try { seen = localStorage.getItem('rehber-' + brand) === '1'; } catch (e) {}
+if (!seen && !document.body.classList.contains('scan')) openGuide();
+}
+</script>
+</body>
+</html>
