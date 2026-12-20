@@ -282,13 +282,12 @@ def r_home(lang):
     pre = '../' if lang == 'en' else ''
     hcards = "".join(f'<div class="hcard hc{i+1}"><span class="dot"></span><b>{e(a)}</b><small>{e(b)}</small></div>' for i, (a, b) in enumerate(t["hero_cards"]))
     marq = "".join(f'<span>{e(T(k,lang)["nav"])}</span><i>✦</i>' for k in ["proje3d"] + AI_KEYS + SRV_KEYS[1:])
-    body = f'''<section class="hero hero-cine"><video class="hero-bg" muted loop playsinline autoplay preload="metadata" poster="{pre}assets/proje-3d.jpg?v={VER}" aria-hidden="true"><source src="{pre}assets/proje-3d.mp4?v={VER}" type="video/mp4"></video><div class="hero-shade" aria-hidden="true"></div>
-<div class="wrap hero-in"><div class="hero-t">
+    body = f'''<section class="hero"><div class="wrap hero-in"><div class="hero-t">
 <p class="kick">{e('Design. Advertising. Technology. Intelligent Automation.')}</p>
 <h1>{e(t['h1'])}</h1><p class="lede">{e(t['lede'])}</p>
 <div class="cta-b"><a class="btn btn-gold" href="{L('contact')}">{e(u['cta_main'])}{ic('arrow')}</a><a class="btn btn-wa" href="{wa_link(lang)}" target="_blank" rel="noopener">{WA_SVG}<span>{e(u['cta_wa'])}</span></a></div>
-<ul class="chips">{''.join(f'<li><a href="{L(k)}">{e(T(k,lang)["nav"])}</a></li>' for k in AI_KEYS)}</ul></div></div>
-<a class="hero-work" href="{L('proje3d')}"><span class="dot"></span>{e(t['hero_tag'])}{ic('arrow')}</a></section>
+<ul class="chips">{''.join(f'<li><a href="{L(k)}">{e(T(k,lang)["nav"])}</a></li>' for k in AI_KEYS)}</ul></div>
+<div class="hero-v"><div class="orb" aria-hidden="true"></div><div class="phone">{demo_shell(lang,'chat')}</div></div></div></section>
 <div class="marq" aria-hidden="true"><div class="marq-t">{marq}{marq}</div></div>
 <section class="band dark p3d-home"><div class="wrap ph-split"><div><p class="kick">{'Yeni' if lang=='tr' else 'New'} · {e(T('proje3d',lang)['kick'])}</p><h2>{e(T('proje3d',lang)['h1'])}</h2><p>{e(T('proje3d',lang)['lede'])}</p>
 <div class="cta-b"><a class="btn btn-gold" href="{L('proje3d')}">{e(u['read'])}{ic('arrow')}</a></div></div>{media_box(lang, "p3d-plan.mp4", "p3d-plan.jpg", T("proje3d",lang)["gal"][1][2], ratio="640/592")}</div></section>
