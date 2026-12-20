@@ -162,7 +162,7 @@ $$('form.lead').forEach(f => {
     ev.preventDefault(); err.hidden = true; ok.hidden = true;
     if (f.website.value) return;                       // bot tuzağı
     const clean = s => s.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim();
-    const v = {type: tabTxt(), name: clean(f.name.value), company: clean(f.company.value), phone: clean(f.phone.value), email: clean(f.email.value), topic: f.topic.value, msg: f.msg.value.replace(/[<>]/g, '').trim()};
+    const v = {type: tabTxt(), name: clean(f.name.value), company: clean(f.company.value), phone: clean(f.phone.value), email: clean(f.email.value), topic: f.topic.value, msg: f.msg.value.replace(/[<>]/g, '').trim(), website: f.website ? f.website.value : ''};
     const bad = [];
     if (v.name.length < 2) bad.push(f.name);
     if (!/^[0-9 +()\-]{7,20}$/.test(v.phone)) bad.push(f.phone);

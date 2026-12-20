@@ -260,6 +260,7 @@ def form_html(lang, preset=0):
     opts = "".join(f'<option{" selected" if (preset==1 and i==0) else ""}>{e(t)}</option>' for i, t in enumerate(u["f_topics"]))
     return f'''<form class="lead" novalidate data-endpoint="{e(FORM_ENDPOINT)}">
 <fieldset class="tabs"><legend class="sr">{e(u['f_service'])}</legend>{tabs}</fieldset>
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <div class="grid2"><label>{e(u['f_name'])} *<input name="name" required autocomplete="name" maxlength="80"></label>
 <label>{e(u['f_company'])}<input name="company" autocomplete="organization" maxlength="100"></label>
 <label>{e(u['f_phone'])} *<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" maxlength="20" pattern="[0-9 +()-]{{7,20}}"></label>
@@ -433,8 +434,27 @@ def r_404(lang="tr"):
     return h.replace("<head><meta charset=\"utf-8\">", f'<head><meta charset="utf-8"><base href="{SITE_URL}/">', 1)
 
 # ------------------------------------------------------------ çıktı
+# Güvenlik: her sayfaya içerik güvenlik politikası (CSP) eklenir. Yalnızca sitenin kendi dosyaları, sayfadaki
+# kendi satır içi kodları (özetleriyle) ve izin verilen hizmetler (yazı tipi, Meta reklam pikseli, DEEP Asistan) çalışabilir.
+_CHAT_ORIGIN = re.match(r"https?://[^/]+", os.environ.get("CHAT_ENDPOINT", "https://asistan.deep-reklam.com/chat")).group(0)
+_FORM_ORIGIN = re.match(r"https?://[^/]+", os.environ.get("FORM_ENDPOINT", "https://asistan.deep-reklam.com/lead")).group(0)
+def add_csp(s):
+    hashes = []
+    for m in re.finditer(r"<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>(.*?)</script>", s, re.S):
+        hashes.append("'sha256-" + __import__("base64").b64encode(hashlib.sha256(m.group(1).encode("utf-8")).digest()).decode() + "'")
+    conn = " ".join(sorted({_CHAT_ORIGIN, _FORM_ORIGIN}))
+    csp = ("default-src 'self'; "
+           f"script-src 'self' {' '.join(hashes)} https://connect.facebook.net; "
+           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+           "img-src 'self' data: https://www.facebook.com; media-src 'self'; "
+           f"connect-src 'self' {conn} https://www.facebook.com https://connect.facebook.net; "
+           "frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests")
+    tag = f'<meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin">'
+    return s.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + tag, 1)
+
 def write(rel, s):
     fp = os.path.join(OUT, rel); os.makedirs(os.path.dirname(fp), exist_ok=True)
+    if rel.endswith(".html"): s = add_csp(s)
     open(fp, "w", encoding="utf-8").write(s)
 
 def main():

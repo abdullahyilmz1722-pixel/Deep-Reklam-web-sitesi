@@ -64,7 +64,15 @@ export default {
     const ip = req.headers.get("CF-Connecting-IP") || "?", now = Date.now();
     const h = (hits.get(ip) || []).filter(t => now - t < 60000); h.push(now); hits.set(ip, h);
     if (h.length > RATE) return json({ error: "rate" }, 429, origin);
-    if (path === "/lead") return lead(req, env, origin);
+    if (hits.size > 20000) hits.clear();                       // bellek şişmesin
+    if (!(req.headers.get("Content-Type") || "").includes("application/json")) return json({ error: "type" }, 415, origin);
+    if (+(req.headers.get("Content-Length") || 0) > 20000) return json({ error: "too_large" }, 413, origin);
+    if (path === "/lead") {                                    // form: IP başına 10 dakikada en fazla 3 talep
+      const lk = "L" + ip, lh = (hits.get(lk) || []).filter(t => now - t < 600000); lh.push(now); hits.set(lk, lh);
+      if (lh.length > 3) return json({ error: "rate" }, 429, origin);
+      return lead(req, env, origin);
+    }
+    if (path !== "/chat") return json({ error: "not_found" }, 404, origin);
 
     let body; try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
     const lang = body.lang === "en" ? "en" : "tr";
@@ -102,6 +110,7 @@ const b64 = (s) => { const b = new TextEncoder().encode(s); let x = ""; for (let
 async function lead(req, env, origin) {
   if (!env.LEAD_MAIL) return json({ error: "not_configured" }, 503, origin);
   let v; try { v = await req.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
+  if (v && v.website) return json({ ok: true }, 200, origin);      // robot tuzağı: gizli alanı dolduran gönderim sessizce yok sayılır
   const f = { type: clean(v.type, 60), name: clean(v.name, 80), company: clean(v.company, 100), phone: clean(v.phone, 20),
               email: clean(v.email, 120), topic: clean(v.topic, 120), msg: String(v.msg ?? "").replace(/[<>]/g, "").trim().slice(0, 1500) };
   if (f.name.length < 2 || !/^[0-9 +()\-]{7,20}$/.test(f.phone) || f.msg.length < 5 || (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)))
