@@ -38,6 +38,14 @@ if (PX) {
   });
 }
 
+/* ---------- tanıtım videosu: ekrana gelince yüklenir ve oynar, çıkınca durur; hareket azaltma tercihinde otomatik oynamaz */
+$$('video.lazyv').forEach(v => {
+  const load = () => { const src = $('source', v); if (src && !src.src) { src.src = src.dataset.src; v.load(); } };
+  if (RM) { v.controls = true; v.addEventListener('play', load, {once: true}); v.preload = 'none'; return; }
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { load(); v.play().catch(() => { v.controls = true; }); } else v.pause(); }), {threshold: .3});
+  io.observe(v);
+});
+
 /* ---------- navigasyon */
 const hd = $('.hd'), bg = $('.burger');
 bg && bg.addEventListener('click', () => { document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); const o = hd.classList.toggle('open'); bg.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; });

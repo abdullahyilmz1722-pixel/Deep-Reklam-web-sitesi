@@ -81,6 +81,7 @@ IC = {
  "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
  "check": '<path d="M5 12l4 4 10-10"/>',
  "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ "cube": '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
  "map": '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
  "core": '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
 }
@@ -283,6 +284,8 @@ def r_home(lang):
 <div class="cta-b"><a class="btn btn-gold" href="{L('contact')}">{e(u['cta_main'])}{ic('arrow')}</a><a class="btn btn-wa" href="{wa_link(lang)}" target="_blank" rel="noopener">{WA_SVG}<span>{e(u['cta_wa'])}</span></a></div>
 <ul class="chips">{''.join(f'<li><a href="{L(k)}">{e(T(k,lang)["nav"])}</a></li>' for k in AI_KEYS)}</ul></div>
 <div class="hero-v"><div class="orb" aria-hidden="true"></div><div class="phone">{demo_shell(lang,'chat')}</div></div></div></section>
+<section class="band dark p3d-home"><div class="wrap ph-split"><div><p class="kick">{'Yeni' if lang=='tr' else 'New'} · {e(T('proje3d',lang)['kick'])}</p><h2>{e(T('proje3d',lang)['h1'])}</h2><p>{e(T('proje3d',lang)['lede'])}</p>
+<div class="cta-b"><a class="btn btn-gold" href="{L('proje3d')}">{e(u['read'])}{ic('arrow')}</a></div></div>{video_box(lang)}</div></section>
 <section class="band"><div class="wrap"><div class="sh"><h2>{e(t['ai_t'])}</h2><p>{e(t['ai_p'])}</p></div>{cards_ai(lang)}
 <p class="center"><a class="btn btn-ghost-d" href="{L('ai')}">{e(u['all_ai'])}{ic('arrow')}</a></p></div></section>
 <section class="band dark"><div class="wrap"><div class="sh"><h2>{e(t['flow_t'])}</h2><p>{e(t['flow_p'])}</p></div>
@@ -351,10 +354,45 @@ def r_text(k, lang, extra=""):
     body = f'''{hero_small(lang, t, ch)}<section class="band"><div class="wrap narrow prose">{text_sections(t['body'])}{extra}</div></section>{cta_band(lang)}'''
     return page(k, lang, t["seo"], t["desc"], body, [cld])
 
+def video_box(lang, cls=""):
+    u = UI[lang]; pre = '../' if lang == 'en' else ''
+    note = T("proje3d", lang)["video_note"]
+    return (f'<figure class="vbox {cls}"><div class="demo-tag"><span class="dot"></span>{e(u["demo"])}</div><div class="vframe">'
+            f'<video class="lazyv" muted loop playsinline preload="none" poster="{pre}assets/proje-3d.jpg?v={VER}" aria-label="{e(note)}">'
+            f'<source data-src="{pre}assets/proje-3d.mp4?v={VER}" type="video/mp4"></video></div><figcaption>{e(note)}</figcaption></figure>')
+
+def r_proje3d(lang):
+    k = "proje3d"; t = T(k, lang); u = UI[lang]; ch, cld = crumbs(k, lang)
+    wa = wa_link(lang, t["cta_wa"])
+    feats = "".join(f'<li>{ic("check","ic lg")}<h3>{e(a)}</h3><p>{e(b)}</p></li>' for a, b in t["features"])
+    uses = "".join(f'<li><h3>{e(a)}</h3><p>{e(b)}</p></li>' for a, b in t["uses"])
+    body = (f'<section class="ph dark p3d"><div class="wrap ph-split"><div>{ch}<p class="kick">{e(t["kick"])}</p><h1>{e(t["h1"])}</h1>'
+            f'<p class="lede">{e(t["lede"])}</p><p class="lede sm">{e(t["intro"])}</p>'
+            f'<div class="cta-b"><a class="btn btn-gold" href="{wa}" target="_blank" rel="noopener">{e(t["cta_btn"])}{ic("arrow")}</a>'
+            f'<a class="btn btn-wa" href="{wa_link(lang)}" target="_blank" rel="noopener">{WA_SVG}<span>{e(u["cta_wa"])}</span></a></div></div>'
+            f'{video_box(lang)}</div></section>\n'
+            f'<section class="band"><div class="wrap"><h2>{e(t["feat_t"])}</h2><ul class="points">{feats}</ul></div></section>\n'
+            f'<section class="band alt"><div class="wrap"><h2>{e(t["use_t"])}</h2><ul class="why three">{uses}</ul></div></section>\n'
+            f'<section class="band dark"><div class="wrap aihint">{ic("calendar","ic xl")}<div><h2>{e(t["cta_t"])}</h2><p>{e(t["cta_p"])}</p></div>'
+            f'<a class="btn btn-gold" href="{wa}" target="_blank" rel="noopener">{e(t["cta_btn"])}{ic("arrow")}</a></div></section>\n'
+            f'{faq_block(lang, t["faq"])}{cta_band(lang)}')
+    svc = {"@context": "https://schema.org", "@type": "Service", "name": t["nav"], "provider": {"@id": SITE_URL + "/#org"}, "description": t["desc"], "areaServed": ["TR", "Worldwide"], "url": absu(k, lang)}
+    return page(k, lang, t["seo"], t["desc"], body, [cld, svc, faq_ld(t["faq"])])
+
 def r_projects(lang):
-    u = UI[lang]
-    extra = f'<div class="cta-b"><a class="btn btn-wa" href="{wa_link(lang, u["f_wa_head"] + (" Örnek çalışmalarınızı görmek istiyorum." if lang=="tr" else " I would like to see examples of your work."))}" target="_blank" rel="noopener">{WA_SVG}<span>{e(u["cta_wa"])}</span></a><a class="btn btn-ghost-d" href="{SITE["maps"]}" target="_blank" rel="noopener">{e(u["reviews_link"])}{ic("arrow")}</a></div>'
-    return r_text("projects", lang, extra)
+    t = T("projects", lang); u = UI[lang]; ch, cld = crumbs("projects", lang); pre = '../' if lang == 'en' else ''
+    def card(w):
+        img = (f'<img src="{pre}assets/{w["img"]}?v={VER}" alt="{e(w["t"])}" loading="lazy" width="960" height="886">' if w.get("img")
+               else f'<div class="wk-ph" aria-hidden="true">{ic(w.get("icon","browser"),"ic xl")}</div>')
+        more = f'<a class="more" href="{link(w["link"], lang, lang)}">{e(u["read"])}{ic("arrow")}</a>' if w.get("link") else ""
+        return f'<li class="wk"><div class="wk-i">{img}</div><div class="wk-b"><p class="wk-tag">{e(w["tag"])}</p><h3>{e(w["t"])}</h3><p>{e(w["p"])}</p>{more}</div></li>'
+    works = '<ul class="works">' + "".join(card(w) for w in t["works"]) + '</ul>'
+    msg = u["f_wa_head"] + (" Örnek çalışmalarınızı görmek istiyorum." if lang == "tr" else " I would like to see examples of your work.")
+    cta = (f'<div class="cta-b"><a class="btn btn-wa" href="{wa_link(lang, msg)}" target="_blank" rel="noopener">{WA_SVG}<span>{e(u["cta_wa"])}</span></a>'
+           f'<a class="btn btn-ghost-d" href="{SITE["maps"]}" target="_blank" rel="noopener">{e(u["reviews_link"])}{ic("arrow")}</a></div>')
+    body = (f'{hero_small(lang, t, ch)}<section class="band"><div class="wrap">{works}</div></section>\n'
+            f'<section class="band alt"><div class="wrap narrow prose">{text_sections(t["body"])}{cta}</div></section>{cta_band(lang)}')
+    return page("projects", lang, t["seo"], t["desc"], body, [cld])
 
 def r_blog(lang):
     t = T("blog", lang); ch, cld = crumbs("blog", lang)
@@ -414,6 +452,7 @@ def main():
             elif kind == "ai": h = r_ai(k, lang)
             elif kind == "service": h = r_service(k, lang)
             elif kind == "projects": h = r_projects(lang)
+            elif kind == "proje3d": h = r_proje3d(lang)
             elif kind in ("text", "legal"): h = r_text(k, lang)
             elif kind == "blog": h = r_blog(lang)
             elif kind == "post": h = r_post(pg, lang)

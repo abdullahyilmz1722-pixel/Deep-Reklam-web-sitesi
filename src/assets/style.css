@@ -336,3 +336,20 @@ button.nk{background:none;border:0;font:500 15px/1 var(--fb);text-align:left}
 .ck-no{background:transparent;border-color:var(--line);color:var(--ink)}
 .ck-open{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;opacity:.85}
 @media(max-width:560px){.ck{left:10px;right:10px;bottom:10px;max-width:none}}
+/* 3D proje tanıtımı videosu */
+.vbox{margin:0}.vframe{position:relative;border-radius:18px;overflow:hidden;background:#0b0b0c;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.vframe video{display:block;width:100%;height:auto;aspect-ratio:960/886;object-fit:cover}
+.vbox>.demo-tag{display:inline-flex;margin-bottom:12px}
+.vbox figcaption{margin-top:10px;font-size:13px;opacity:.7}
+.lede.sm{font-size:17px;opacity:.85}
+.p3d-home .ph-split,.p3d .ph-split{align-items:center}
+/* projeler */
+.works{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.wk{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.wk-i{aspect-ratio:16/10;background:var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wk-i img{width:100%;height:100%;object-fit:cover;display:block}
+.wk-ph{color:var(--gold-l);background:radial-gradient(circle at 30% 30%,#2a2416,#121212 70%);width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.wk-b{padding:18px 20px 22px}.wk-b h3{margin:4px 0 8px}.wk-b p{margin:0 0 10px}
+.wk-tag{font:600 13px/1.3 var(--fh);color:var(--gold-d);margin:0!important}
+.wk .more{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none}
+.why.three{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.why.three{grid-template-columns:1fr}}

@@ -106,7 +106,7 @@ UI = {
 }
 
 AI_KEYS = ["whatsapp", "sales", "support", "voice", "agents", "workflow"]
-SRV_KEYS = ["signage", "design", "web", "software", "marketing", "seo", "social", "print"]
+SRV_KEYS = ["proje3d", "signage", "design", "web", "software", "marketing", "seo", "social", "print"]
 
 # ---------------------------------------------------------------- SAYFALAR
 P = {}
@@ -375,6 +375,60 @@ P["workflow"] = ai_page("is-akisi-otomasyonu", "workflow-automation", "workflow"
 def srv(slug_tr, slug_en, icon, tr, en):
     return {"slug": {"tr": slug_tr, "en": slug_en}, "kind": "service", "icon": icon, "tr": tr, "en": en}
 
+# ---------------------------------------------------------------- 3D İNTERAKTİF PROJE TANITIMI
+# Metinler buradan düzenlenir. Video: src/assets/proje-3d.mp4, kapak: src/assets/proje-3d.jpg
+P["proje3d"] = {"slug": {"tr": "3d-interaktif-proje-tanitimi", "en": "3d-interactive-property-showcase"}, "kind": "proje3d", "icon": "cube",
+ "tr": {"seo": "3D İnteraktif Proje Tanıtımı | Gayrimenkul Sanal Gezinti | DEEP REKLAM", "nav": "3D Proje Tanıtımı",
+  "desc": "Gayrimenkul projeleri için 3D interaktif tanıtım sistemi: alıcı kat ve daire seçip içinde gezer, müsait, rezerve ve satılan daireleri görür. Uygulama indirmeden telefonda ve bilgisayarda açılır.",
+  "kick": "3D interaktif proje tanıtımı",
+  "h1": "Henüz inşa edilmemiş daireyi bugün gezdirin.",
+  "card": "Alıcı kat ve daire seçip içinde gezer; uygulama indirmeden, tek linkle.",
+  "lede": "Gayrimenkul tanıtımında broşür ve sabit görsel dönemi kapanıyor. Alıcılar, özellikle henüz inşa edilmemiş projelerde, satın almadan önce daireyi görmek ve içinde gezmek istiyor.",
+  "intro": "Bu ihtiyaç için Türkiye'de 3D interaktif proje tanıtım sistemi geliştiriyoruz ve sistemi her firmanın kendi projesine özel olarak kuruyoruz.",
+  "video_note": "Örnek proje kaydı. Görseller temsilidir; sistem her projenin kendi planları ve görselleriyle kurulur.",
+  "feat_t": "Alıcı neler yapabiliyor?",
+  "features": [("Kat ve daire seçip içinde geziyor", "Bina üzerinden katı, kattan daireyi seçer; odaları ve manzarayı kendi hızında dolaşır."),
+               ("Müsait, rezerve ve satılan daireleri anında görüyor", "Daire durumları tek bakışta renkle ayrılır; satış ekibine gereksiz soru gelmez."),
+               ("Gündüz ve gece görünümü arasında geçiş yapıyor", "Aynı daireyi gün ışığında ve akşam ışıklarıyla görür."),
+               ("Uygulama indirmeden açıyor", "Sistem telefonda ve bilgisayarda tarayıcıda açılır, web sitenize eklenebilir.")],
+  "use_t": "Satışta size ne kazandırır?",
+  "uses": [("Yurt dışındaki yatırımcıya tek link", "Projenizi dünyanın her yerinden, tek bir linkle gezdirebilirsiniz."),
+           ("Satış ofisinde fark", "Masadaki ekranda ya da tablette alıcıyla birlikte daireyi gezersiniz."),
+           ("Fuarlarda dikkat çeken stant", "Broşür yerine dokunulan, gezilen bir proje sunarsınız.")],
+  "cta_t": "10 dakikalık kısa bir online görüşme yapalım",
+  "cta_p": "Projelerinizi dinleyip bu sistemin sizde nasıl kurgulanabileceğini anlatmak isteriz. Size uygun bir zamanı WhatsApp'tan yazmanız yeterli.",
+  "cta_wa": "Merhaba, 3D interaktif proje tanıtım sistemi için 10 dakikalık online görüşme ayarlamak istiyorum.",
+  "cta_btn": "Görüşme ayarla",
+  "faq": [("Projemiz henüz inşa edilmedi, yine de olur mu?", "Evet, sistem tam olarak bunun için. Kat planları, mimari çizimler ve görsellerinizle kurgulanır; elinizdeki malzemeyi görüşmede birlikte inceleriz."),
+          ("Alıcının bir uygulama indirmesi gerekiyor mu?", "Hayır. Sistem telefonda ve bilgisayarda tarayıcıda açılır; paylaştığınız linke dokunmak yeterli."),
+          ("Kendi web sitemize eklenebilir mi?", "Evet. Sistem mevcut web sitenize eklenebilir ya da ayrı bir proje sayfası olarak yayınlanabilir."),
+          ("Fiyatı ne kadar?", "Projenin büyüklüğüne, daire tipi sayısına ve istenen detaya göre değiştiği için fiyatı görüşmeden sonra projeye özel hazırlıyoruz.")]},
+ "en": {"seo": "3D Interactive Property Showcase | Real Estate Virtual Tour | DEEP REKLAM", "nav": "3D Property Showcase",
+  "desc": "A 3D interactive showcase for real estate projects: buyers pick a floor and an apartment and walk through it, and see available, reserved and sold units. Opens on phone and computer with no app to install.",
+  "kick": "3D interactive property showcase",
+  "h1": "Let buyers walk through an apartment that isn't built yet.",
+  "card": "Buyers pick a floor and an apartment and walk through it, with one link and no app.",
+  "lede": "The era of brochures and still images in property marketing is ending. Buyers, especially for off-plan projects, want to see the apartment and walk through it before they buy.",
+  "intro": "For this need we are developing a 3D interactive property showcase in Turkey, and we build it around each developer's own project.",
+  "video_note": "Sample project recording. Visuals are illustrative; each system is built from the project's own plans and visuals.",
+  "feat_t": "What can buyers do?",
+  "features": [("Pick a floor and an apartment and walk through it", "They choose the floor on the building and the unit on the floor, then explore the rooms and the view at their own pace."),
+               ("See available, reserved and sold units instantly", "Unit status is colour-coded at a glance, so your sales team gets fewer needless questions."),
+               ("Switch between day and night views", "They see the same apartment in daylight and in evening light."),
+               ("No app to install", "It opens in the browser on phone and computer, and can be added to your website.")],
+  "use_t": "How does it help you sell?",
+  "uses": [("One link for investors abroad", "Show your project to anyone, anywhere in the world, with a single link."),
+           ("A difference in the sales office", "Walk through the apartment together with the buyer on a screen or tablet."),
+           ("A stand that stands out at fairs", "Present a project people can touch and explore instead of a brochure.")],
+  "cta_t": "Let's have a short 10-minute online call",
+  "cta_p": "We'd like to hear about your projects and explain how this system could be set up for you. Just message us on WhatsApp with a time that suits you.",
+  "cta_wa": "Hello, I'd like to arrange a 10-minute online call about the 3D interactive property showcase.",
+  "cta_btn": "Arrange a call",
+  "faq": [("Our project isn't built yet. Does it still work?", "Yes, that's exactly what it's for. It's built from your floor plans, architectural drawings and visuals; we review what you have together on the call."),
+          ("Do buyers need to install an app?", "No. It opens in the browser on phone and computer; tapping the link you share is enough."),
+          ("Can it be added to our own website?", "Yes. It can be added to your existing website or published as a separate project page."),
+          ("How much does it cost?", "It depends on the project's size, the number of unit types and the level of detail, so we prepare a project-specific price after our call.")]}}
+
 P["signage"] = srv("reklam-tabela", "signage", "sign",
  {"seo": "Reklam ve Tabela | Kutu Harf, Işıklı Tabela, Totem | DEEP REKLAM", "nav": "Reklam ve Tabela",
   "desc": "Işıklı ve ışıksız tabela, kutu harf, krom harf, LED ve neon, totem, pylon, cephe giydirme, araç kaplama, folyo ve dijital baskı.",
@@ -517,17 +571,27 @@ P["print"] = srv("matbaa-promosyon", "print-promotion", "print",
 
 P["projects"] = {"slug": {"tr": "projeler", "en": "projects"}, "kind": "projects", "nav": "corp",
  "tr": {"seo": "Projeler ve Portföy | DEEP REKLAM", "h1": "Projeler",
-  "desc": "DEEP REKLAM proje portföyü: tabela, tasarım, web ve AI otomasyon çalışmaları.",
-  "lede": "Portföyümüzü, müşterilerimizin onayıyla ve gerçek projelerle hazırlıyoruz. Bu sayfada yalnızca gerçekten yaptığımız işleri yayınlayacağız.",
-  "body": [("Örnek çalışmalarımızı görmek ister misiniz?", ["Hangi alanda iş yaptırmayı düşünüyorsanız (tabela, logo, web sitesi, AI otomasyon) WhatsApp'tan yazın, o alandaki örnek çalışmalarımızı doğrudan paylaşalım."]),
-           ("Google İşletme Profilimiz", ["Uygulama fotoğraflarımızı ve müşteri yorumlarını Google işletme profilimizde görebilirsiniz."]),
-           ("Konsept çalışmalar hakkında", ["Bu sitede ileride yer alacak konsept (müşteri işi olmayan) tasarımlar her zaman açıkça \"Konsept\" olarak etiketlenecektir."])]},
+  "desc": "DEEP REKLAM proje portföyü: gayrimenkul 3D tanıtım, e-ticaret ve sipariş sistemleri, kurumsal web siteleri ve otomasyon uygulamaları.",
+  "lede": "Bu sayfada yalnızca gerçekten yaptığımız işleri yayınlıyoruz. Müşterilerimizin gizliliği için firma adlarını paylaşmıyoruz; örnekleri görüşmede gösteriyoruz.",
+  "works": [{"tag": "Gayrimenkul · Konsept", "t": "3D interaktif rezidans tanıtımı", "p": "Alıcının kat ve daire seçip içinde gezdiği, müsait ve satılan daireleri gördüğü, gündüz ve gece görünümü olan tarayıcıda çalışan proje tanıtımı.", "link": "proje3d", "img": "proje-3d.jpg"},
+            {"tag": "İçecek ve su dağıtımı · E-ticaret", "icon": "browser", "t": "Sipariş sitesi ve yönetim paneli", "p": "Kapıda nakit veya kartla ödeme, eve teslim ve gel-al için ayrı kurallar, işletme sahibine sade bir yönetim paneli."},
+            {"tag": "Gıda · E-ticaret ve entegrasyon", "icon": "flow", "t": "Online sipariş ve mağaza paneli", "p": "Canlı sipariş bildirimi, fiş yazdırma, Excel raporları ve tamamlanan siparişlerin muhasebe programına taslak fatura olarak aktarılması."},
+            {"tag": "Hurda ve yıkım · Kurumsal web", "icon": "search", "t": "20 sayfalık SEO odaklı tanıtım sitesi", "p": "Mobil uyumlu, görsel ağırlıklı, kentsel dönüşüm hizmeti için ayrı sayfası olan site; alan adı, hosting ve SSL kurulumu dahil."},
+            {"tag": "Endüstriyel otomasyon · Web ve demo", "icon": "chart", "t": "Kurumsal siteler ve örnek izleme uygulamaları", "p": "Bir makine üreticisi ve bir otomasyon entegratörü için web siteleri; makine verilerini izleme fikrini anlatan, tarayıcıda çalışan örnek uygulamalar."},
+            {"tag": "DEEP REKLAM · Kendi altyapımız", "icon": "core", "t": "İki dilli site ve yapay zekâ asistanı", "p": "Bu site: Türkçe ve İngilizce sayfalar, sohbet asistanı, teklif formu, SEO ve GEO düzeni, Meta Pixel ve kurumsal e-posta altyapısı."}],
+  "body": [("Örnek çalışmalarımızı görmek ister misiniz?", ["Hangi alanda iş yaptırmayı düşünüyorsanız WhatsApp'tan yazın, o alandaki çalışmalarımızı doğrudan paylaşalım."]),
+           ("Konsept çalışmalar hakkında", ["Bir müşteri işi olmayan, kendi geliştirdiğimiz çalışmalar her zaman açıkça \"Konsept\" olarak etiketlenir."])]},
  "en": {"seo": "Projects and Portfolio | DEEP REKLAM", "h1": "Projects",
-  "desc": "DEEP REKLAM project portfolio: signage, design, web and AI automation work.",
-  "lede": "We're building our portfolio from real projects, with our clients' approval. This page will only ever show work we've actually done.",
-  "body": [("Want to see examples of our work?", ["Message us on WhatsApp with the area you're interested in — signage, logo, website or AI automation — and we'll share relevant examples directly."]),
-           ("Our Google Business Profile", ["See photos of our installations and customer reviews on our Google Business Profile."]),
-           ("About concept work", ["Any concept designs (not client work) shown on this site in future will always be clearly labelled \"Concept\"."])]}}
+  "desc": "DEEP REKLAM portfolio: 3D property showcases, e-commerce and ordering systems, corporate websites and automation apps.",
+  "lede": "This page only shows work we have actually done. To protect our clients' privacy we don't name them; we show examples on a call.",
+  "works": [{"tag": "Real estate · Concept", "t": "3D interactive residence showcase", "p": "A browser-based project showcase where buyers pick a floor and an apartment, walk through it, see available and sold units, and switch between day and night.", "link": "proje3d", "img": "proje-3d.jpg"},
+            {"tag": "Beverage and water delivery · E-commerce", "icon": "browser", "t": "Ordering site and admin panel", "p": "Cash or card payment at the door, separate rules for home delivery and pickup, and a simple admin panel for the owner."},
+            {"tag": "Food · E-commerce and integration", "icon": "flow", "t": "Online ordering and shop panel", "p": "Live order alerts, receipt printing, Excel reports, and completed orders passed to the accounting software as draft invoices."},
+            {"tag": "Scrap and demolition · Corporate web", "icon": "search", "t": "20-page SEO-focused website", "p": "Mobile-friendly, image-rich site with a dedicated urban-renewal demolition page, including domain, hosting and SSL setup."},
+            {"tag": "Industrial automation · Web and demos", "icon": "chart", "t": "Corporate sites and sample monitoring apps", "p": "Websites for a machine manufacturer and an automation integrator, plus browser-based sample apps that explain machine-data monitoring."},
+            {"tag": "DEEP REKLAM · Our own stack", "icon": "core", "t": "Bilingual site and AI assistant", "p": "This site: Turkish and English pages, a chat assistant, quote form, SEO and GEO structure, Meta Pixel and company e-mail setup."}],
+  "body": [("Want to see examples of our work?", ["Message us on WhatsApp with the area you're interested in and we'll share relevant work directly."]),
+           ("About concept work", ["Work we develop ourselves, not for a client, is always clearly labelled \"Concept\"."])]}}
 
 P["blog"] = {"slug": {"tr": "blog", "en": "blog"}, "kind": "blog", "nav": "corp",
  "tr": {"seo": "Blog ve Bilgi Merkezi | DEEP REKLAM", "h1": "Bilgi Merkezi",
