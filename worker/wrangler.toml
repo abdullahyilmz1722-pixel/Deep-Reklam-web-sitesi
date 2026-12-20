@@ -13,10 +13,9 @@ binding = "AI"
 # Web formu e-postası (Cloudflare Email Routing). Hedef adres Email Routing'de doğrulanmış olmalı.
 [[send_email]]
 name = "LEAD_MAIL"
-destination_address = "youtubevideo1722@gmail.com"
 
 [vars]
 LEAD_FROM = "form@deep-reklam.com"
-LEAD_TO = "youtubevideo1722@gmail.com"
+LEAD_TO = "mailhesaplarim1722@gmail.com"
 # CF_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # MODEL = "claude-haiku-5-5"
