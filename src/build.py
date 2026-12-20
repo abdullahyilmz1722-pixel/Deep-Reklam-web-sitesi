@@ -473,7 +473,7 @@ def add_csp(s):
            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
            "img-src 'self' data: https://www.facebook.com; media-src 'self'; "
            f"connect-src 'self' {conn} https://www.facebook.com https://connect.facebook.net; "
-           "frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests")
+           "frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests")
     tag = f'<meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin">'
     return s.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + tag, 1)
 
