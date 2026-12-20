@@ -396,3 +396,21 @@ button.nk{background:none;border:0;font:500 15px/1 var(--fb);text-align:left}
 @media(max-width:900px){.gal{grid-template-columns:1fr}}
 .rec-h{margin-top:56px}.gal.two{grid-template-columns:repeat(2,minmax(0,1fr))}.gal.two video{aspect-ratio:1100/488}
 @media(max-width:900px){.gal.two{grid-template-columns:1fr}}
+/* sinematik giriş */
+.hero-cine{position:relative;min-height:min(88vh,820px);display:flex;align-items:center;background:#0b0b0c}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(10,10,11,.92) 0%,rgba(10,10,11,.78) 42%,rgba(10,10,11,.25) 75%,rgba(10,10,11,.15) 100%),linear-gradient(0deg,rgba(10,10,11,.75) 0%,transparent 35%)}
+.hero-cine .hero-in{grid-template-columns:minmax(0,1fr);width:100%}
+.hero-cine .hero-t{max-width:680px}
+.hero-cine .lede{color:#d6d1c6}
+.hero-work{position:absolute;right:max(4vw,18px);top:24px;z-index:2;display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(15,14,12,.7);border:1px solid rgba(212,170,79,.45);color:#f1e6c9;text-decoration:none;font:600 14px/1.2 var(--fh);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hero-work:hover{border-color:var(--gold-l)}.hero-work .dot{width:8px;height:8px;border-radius:50%;background:var(--gold-l)}
+@media(max-width:900px){.hero-cine{min-height:0}.hero-shade{background:linear-gradient(0deg,rgba(10,10,11,.95) 0%,rgba(10,10,11,.85) 60%,rgba(10,10,11,.7) 100%)}.hero-work{position:relative;right:auto;top:auto;margin:0 0 28px max(4vw,18px);align-self:flex-start}.hero-cine{flex-direction:column;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){.hero-bg{display:none}.hero-cine{background:url(proje-3d.jpg) center/cover}}
+/* endüstriyel sayfa */
+.points.three{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.points.three{grid-template-columns:1fr}}
+.isteps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;counter-reset:s}
+.isteps .n{display:inline-flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:var(--ink);color:#fff;font:700 16px/1 var(--fh);margin-bottom:12px}
+.isteps p{color:var(--mute);font-size:15px;margin:0}
+@media(max-width:900px){.isteps{grid-template-columns:1fr 1fr}}@media(max-width:520px){.isteps{grid-template-columns:1fr}}
+.ind-home .ph-split{align-items:center}

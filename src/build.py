@@ -151,7 +151,7 @@ def head_html(key, lang, title, desc, ld, noindex=False):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 {'<meta name="robots" content="noindex">' if noindex else ''}{alts}
 <meta property="og:type" content="website"><meta property="og:site_name" content="DEEP REKLAM"><meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{SITE_URL}/assets/og.png"><meta property="og:locale" content="{'tr_TR' if lang=='tr' else 'en_US'}">
+<meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{SITE_URL}/assets/{(P.get(key) or {}).get("og", "og.png")}"><meta property="og:locale" content="{'tr_TR' if lang=='tr' else 'en_US'}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0e0e0f">
 <link rel="icon" href="{pre}assets/favicon.png"><link rel="apple-touch-icon" href="{pre}assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -169,7 +169,7 @@ def page(key, lang, title, desc, body, ld=None, noindex=False, cls=""):
 # ------------------------------------------------------------ JSON-LD
 ORG = lambda lang: {"@context": "https://schema.org", "@type": ["Organization", "LocalBusiness"], "@id": SITE_URL + "/#org",
     "name": "DEEP REKLAM", "url": SITE_URL + "/", "logo": SITE_URL + "/assets/logo.png", "image": SITE_URL + "/assets/og.png",
-    "telephone": SITE["phone"], "slogan": "Markanızı Her Alanda Güçlendiriyoruz." if lang == "tr" else "Design. Advertising. Technology. Intelligent Automation.",
+    "telephone": SITE["phone"], "address": {"@type": "PostalAddress", "streetAddress": "Orhangazi Mah., Necip Fazıl Cd. No:18", "addressLocality": "Dilovası", "addressRegion": "Kocaeli", "postalCode": "41455", "addressCountry": "TR"}, "areaServed": ["TR", "Worldwide"], "slogan": "Markanızı Her Alanda Güçlendiriyoruz." if lang == "tr" else "Design. Advertising. Technology. Intelligent Automation.",
     "geo": {"@type": "GeoCoordinates", "latitude": SITE["lat"], "longitude": SITE["lng"]}, "hasMap": SITE["maps"],
     "areaServed": ["TR", "Worldwide"], "founder": {"@type": "Person", "name": SITE["owner"]},
     **({"email": SITE["email"]} if SITE["email"] else {}),
@@ -279,17 +279,21 @@ def form_html(lang, preset=0):
 def r_home(lang):
     t = T("home", lang); u = UI[lang]; L = lambda k: link(k, lang, lang)
     why = "".join(f'<li><h3>{e(a)}</h3><p>{e(b)}</p></li>' for a, b in t["why"])
+    pre = '../' if lang == 'en' else ''
     hcards = "".join(f'<div class="hcard hc{i+1}"><span class="dot"></span><b>{e(a)}</b><small>{e(b)}</small></div>' for i, (a, b) in enumerate(t["hero_cards"]))
     marq = "".join(f'<span>{e(T(k,lang)["nav"])}</span><i>✦</i>' for k in ["proje3d"] + AI_KEYS + SRV_KEYS[1:])
-    body = f'''<section class="hero"><canvas class="hero-fx" aria-hidden="true"></canvas><div class="wrap hero-in"><div class="hero-t">
+    body = f'''<section class="hero hero-cine"><video class="hero-bg" muted loop playsinline autoplay preload="metadata" poster="{pre}assets/proje-3d.jpg?v={VER}" aria-hidden="true"><source src="{pre}assets/proje-3d.mp4?v={VER}" type="video/mp4"></video><div class="hero-shade" aria-hidden="true"></div>
+<div class="wrap hero-in"><div class="hero-t">
 <p class="kick">{e('Design. Advertising. Technology. Intelligent Automation.')}</p>
 <h1>{e(t['h1'])}</h1><p class="lede">{e(t['lede'])}</p>
 <div class="cta-b"><a class="btn btn-gold" href="{L('contact')}">{e(u['cta_main'])}{ic('arrow')}</a><a class="btn btn-wa" href="{wa_link(lang)}" target="_blank" rel="noopener">{WA_SVG}<span>{e(u['cta_wa'])}</span></a></div>
-<ul class="chips">{''.join(f'<li><a href="{L(k)}">{e(T(k,lang)["nav"])}</a></li>' for k in AI_KEYS)}</ul></div>
-<div class="hero-v"><div class="orb" aria-hidden="true"></div><div class="phone">{demo_shell(lang,'chat')}</div>{hcards}</div></div></section>
+<ul class="chips">{''.join(f'<li><a href="{L(k)}">{e(T(k,lang)["nav"])}</a></li>' for k in AI_KEYS)}</ul></div></div>
+<a class="hero-work" href="{L('proje3d')}"><span class="dot"></span>{e(t['hero_tag'])}{ic('arrow')}</a></section>
 <div class="marq" aria-hidden="true"><div class="marq-t">{marq}{marq}</div></div>
 <section class="band dark p3d-home"><div class="wrap ph-split"><div><p class="kick">{'Yeni' if lang=='tr' else 'New'} · {e(T('proje3d',lang)['kick'])}</p><h2>{e(T('proje3d',lang)['h1'])}</h2><p>{e(T('proje3d',lang)['lede'])}</p>
-<div class="cta-b"><a class="btn btn-gold" href="{L('proje3d')}">{e(u['read'])}{ic('arrow')}</a></div></div>{video_box(lang)}</div></section>
+<div class="cta-b"><a class="btn btn-gold" href="{L('proje3d')}">{e(u['read'])}{ic('arrow')}</a></div></div>{media_box(lang, "p3d-plan.mp4", "p3d-plan.jpg", T("proje3d",lang)["gal"][1][2], ratio="640/592")}</div></section>
+<section class="band ind-home"><div class="wrap ph-split"><div><p class="kick">{e(t['ind_kick'])}</p><h2>{e(T('endustri',lang)['h1'])}</h2><p>{e(T('endustri',lang)['lede'])}</p>
+<div class="cta-b"><a class="btn btn-gold" href="{L('endustri')}">{e(u['read'])}{ic('arrow')}</a></div></div>{media_box(lang, "otomasyon-demo.mp4", "otomasyon-demo.jpg", T("endustri",lang)["video_note"], ratio="1280/760")}</div></section>
 <section class="band"><div class="wrap"><div class="sh"><h2>{e(t['ai_t'])}</h2><p>{e(t['ai_p'])}</p></div>{cards_ai(lang)}
 <p class="center"><a class="btn btn-ghost-d" href="{L('ai')}">{e(u['all_ai'])}{ic('arrow')}</a></p></div></section>
 <section class="band dark"><div class="wrap"><div class="sh"><h2>{e(t['flow_t'])}</h2><p>{e(t['flow_p'])}</p></div>
@@ -385,6 +389,36 @@ def rec_html(lang):
         f'<li><div class="vframe"><video class="lazyv" muted loop playsinline preload="none" poster="{pre}assets/p3d-demo-{k}{sx}.jpg?v={VER}" aria-label="{e(a)}"><source data-src="{pre}assets/p3d-demo-{k}{sx}.mp4?v={VER}" type="video/mp4"></video></div><h3>{e(a)}</h3><p>{e(b)}</p></li>'
         for k, a, b in t["rec"]) + '</ul>'
 
+def video_ld(k, lang):
+    mp4, jpg, dur = P[k]["video"]; t = T(k, lang)
+    return {"@context": "https://schema.org", "@type": "VideoObject", "name": t["nav"], "description": t.get("video_note") or t["desc"],
+            "thumbnailUrl": f"{SITE_URL}/assets/{jpg}", "contentUrl": f"{SITE_URL}/assets/{mp4}", "uploadDate": "2026-12-21", "duration": dur, "inLanguage": lang}
+
+def media_box(lang, mp4, jpg, note, cls="", ratio="960/886"):
+    u = UI[lang]; pre = '../' if lang == 'en' else ''
+    return (f'<figure class="vbox {cls}"><div class="demo-tag"><span class="dot"></span>{e(u["demo"])}</div><div class="vframe">'
+            f'<video class="lazyv" muted loop playsinline preload="none" poster="{pre}assets/{jpg}?v={VER}" aria-label="{e(note)}" style="aspect-ratio:{ratio}">'
+            f'<source data-src="{pre}assets/{mp4}?v={VER}" type="video/mp4"></video></div><figcaption>{e(note)}</figcaption></figure>')
+
+def r_industry(lang):
+    k = "endustri"; t = T(k, lang); u = UI[lang]; ch, cld = crumbs(k, lang); pre = '../' if lang == 'en' else ''
+    wa = wa_link(lang, t["cta_wa"])
+    demo = f'{pre}demo/ornek/'
+    feats = "".join(f'<li>{ic("check","ic lg")}<h3>{e(a)}</h3><p>{e(b)}</p></li>' for a, b in t["features"])
+    who = "".join(f'<li><h3>{e(a)}</h3><p>{e(b)}</p></li>' for a, b in t["who"])
+    steps = "".join(f'<li><span class="n">{i+1}</span><h3>{e(a)}</h3><p>{e(b)}</p></li>' for i, (a, b) in enumerate(t["steps"]))
+    body = (f'<section class="ph dark p3d"><div class="wrap ph-split"><div>{ch}<p class="kick">{e(t["kick"])}</p><h1>{e(t["h1"])}</h1>'
+            f'<p class="lede">{e(t["lede"])}</p><p class="lede sm">{e(t["intro"])}</p>'
+            f'<div class="cta-b"><a class="btn btn-gold" href="{demo}" target="_blank" rel="noopener">{e(t["demo_btn"])}{ic("arrow")}</a>'
+            f'<a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">{WA_SVG}<span>{e(u["cta_wa"])}</span></a></div></div>'
+            f'{media_box(lang, "otomasyon-demo.mp4", "otomasyon-demo.jpg", t["video_note"], ratio="1280/760")}</div></section>\n'
+            f'<section class="band"><div class="wrap"><h2>{e(t["feat_t"])}</h2><ul class="points three">{feats}</ul></div></section>\n'
+            f'<section class="band alt"><div class="wrap"><h2>{e(t["who_t"])}</h2><ul class="why three">{who}</ul></div></section>\n'
+            f'<section class="band"><div class="wrap"><h2>{e(t["steps_t"])}</h2><ol class="isteps">{steps}</ol></div></section>\n'
+            f'{faq_block(lang, t["faq"])}{cta_band(lang)}')
+    svc = {"@context": "https://schema.org", "@type": "Service", "name": t["nav"], "serviceType": t["kick"], "provider": {"@id": SITE_URL + "/#org"}, "description": t["desc"], "areaServed": ["TR", "Worldwide"], "url": absu(k, lang)}
+    return page(k, lang, t["seo"], t["desc"], body, [cld, svc, faq_ld(t["faq"]), video_ld(k, lang)])
+
 def r_proje3d(lang):
     k = "proje3d"; t = T(k, lang); u = UI[lang]; ch, cld = crumbs(k, lang)
     wa = wa_link(lang, t["cta_wa"])
@@ -403,7 +437,7 @@ def r_proje3d(lang):
             f'<a class="btn btn-gold" href="{wa}" target="_blank" rel="noopener">{e(t["cta_btn"])}{ic("arrow")}</a></div></section>\n'
             f'{faq_block(lang, t["faq"])}{cta_band(lang)}')
     svc = {"@context": "https://schema.org", "@type": "Service", "name": t["nav"], "provider": {"@id": SITE_URL + "/#org"}, "description": t["desc"], "areaServed": ["TR", "Worldwide"], "url": absu(k, lang)}
-    return page(k, lang, t["seo"], t["desc"], body, [cld, svc, faq_ld(t["faq"])])
+    return page(k, lang, t["seo"], t["desc"], body, [cld, svc, faq_ld(t["faq"]), video_ld(k, lang)])
 
 def r_projects(lang):
     t = T("projects", lang); u = UI[lang]; ch, cld = crumbs("projects", lang); pre = '../' if lang == 'en' else ''
@@ -482,6 +516,8 @@ def write(rel, s):
     if rel.endswith(".html"): s = add_csp(s)
     open(fp, "w", encoding="utf-8").write(s)
 
+BUILD_DATE = __import__("datetime").date.today().isoformat()
+
 def main():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(OUT, "assets"))
@@ -498,6 +534,7 @@ def main():
             elif kind == "service": h = r_service(k, lang)
             elif kind == "projects": h = r_projects(lang)
             elif kind == "proje3d": h = r_proje3d(lang)
+            elif kind == "industry": h = r_industry(lang)
             elif kind in ("text", "legal"): h = r_text(k, lang)
             elif kind == "blog": h = r_blog(lang)
             elif kind == "post": h = r_post(pg, lang)
@@ -516,11 +553,11 @@ def main():
     urls = []
     for k in P:
         alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{absu(k,l)}"/>' for l in LANGS) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{absu(k,"tr")}"/>'
-        for l in LANGS: urls.append(f"<url><loc>{absu(k,l)}</loc>{alts}</url>")
+        for l in LANGS: urls.append(f"<url><loc>{absu(k,l)}</loc><lastmod>{BUILD_DATE}</lastmod>{alts}</url>")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     # llms.txt
-    lines = ["# DEEP REKLAM", "", "> DEEP REKLAM is a Turkey-based advertising and technology brand. Core focus: AI automation (WhatsApp AI assistants, AI sales agents, AI customer service and booking, AI voice assistants, multi-agent systems, n8n/Make workflow automation). Also: signage and outdoor advertising, graphic design, web design, custom software, digital marketing, SEO/GEO, social media, print and promotion. Prices are quoted per project.", "",
+    lines = ["# DEEP REKLAM", "", "> DEEP REKLAM is a Turkey-based advertising and technology brand. Core focus: AI automation (WhatsApp AI assistants, AI sales agents, AI customer service and booking, AI voice assistants, multi-agent systems, n8n/Make workflow automation). Also: industrial automation software (machine monitoring, alerts, OEE reports), 3D interactive property showcases for real estate developers, signage and outdoor advertising, graphic design, web design, custom software, digital marketing, SEO/GEO, social media, print and promotion. Prices are quoted per project.", "",
              f"Contact: phone and WhatsApp {SITE['phone']}" + (", email " + ", ".join(m for m,_,_ in SITE.get("emails", [])) if SITE.get("emails") else "") + f". Google Maps: {SITE['maps']}", "", "## AI automation (EN)"]
     lines += [f"- [{T(k,'en').get('nav', T(k,'en')['h1'])}]({absu(k,'en')}): {T(k,'en')['desc']}" for k in ["ai"] + AI_KEYS]
     lines += ["", "## Services (EN)"] + [f"- [{T(k,'en')['nav']}]({absu(k,'en')}): {T(k,'en')['desc']}" for k in SRV_KEYS]
