@@ -112,8 +112,8 @@ SRV_KEYS = ["proje3d", "endustri", "signage", "design", "web", "software", "mark
 P = {}
 
 P["home"] = {"slug": {"tr": "index", "en": "index"}, "kind": "home",
- "tr": {"seo": "DEEP REKLAM | AI Otomasyon, Reklam, Tasarım ve Yazılım",
-  "desc": "DEEP REKLAM: WhatsApp AI asistanı, iş akışı otomasyonu, makine izleme yazılımı, 3D proje tanıtımı, tabela, web ve dijital pazarlama tek çatı altında.",
+ "tr": {"seo": "DEEP REKLAM | Kocaeli Reklam, Tabela, Web ve AI Otomasyon",
+  "desc": "Dilovası/Kocaeli merkezli DEEP REKLAM: tabela, web tasarım, WhatsApp yapay zekâ asistanı, otomasyon, makine izleme ve 3D proje tanıtımı tek çatı altında.",
   "h1": "İşletmenizin geleceği, yapay zekâyla çalışıyor.",
   "lede": "Müşteri mesajlarını karşılayan, talepleri toplayan, randevu alan ve ekibinize iş aktaran AI sistemleri kuruyoruz. Tabeladan web sitesine, reklamdan otomasyona markanızı her alanda güçlendiriyoruz.",
   "ai_t": "Yapay zekâ ile otomatikleştirdiklerimiz",
@@ -176,7 +176,7 @@ P["about"] = {"slug": {"tr": "hakkimizda", "en": "about"}, "kind": "text", "nav"
   ]}}
 
 P["ai"] = {"slug": {"tr": "ai-otomasyon", "en": "ai-automation"}, "kind": "ai_hub", "demo": "flow",
- "tr": {"seo": "AI Otomasyon Çözümleri | DEEP REKLAM",
+ "tr": {"seo": "Yapay Zekâ (AI) Otomasyon Çözümleri | DEEP REKLAM",
   "desc": "WhatsApp AI asistanı, AI satış temsilcisi, AI müşteri hizmetleri, sesli asistan, çoklu AI ajanları ve n8n/Make iş akışı otomasyonu.",
   "h1": "Satışı, iletişimi ve operasyonu yapay zekâyla otomatikleştirin.",
   "lede": "Müşterileriniz gece yarısı da yazar, hafta sonu da arar. AI sistemleri ilk karşılamayı, bilgilendirmeyi ve talep toplamayı üstlenir; ekibiniz yalnızca gerçekten ilgilenmesi gereken işlere odaklanır.",
@@ -207,7 +207,7 @@ def ai_page(slug_tr, slug_en, demo, icon, tr, en):
     return {"slug": {"tr": slug_tr, "en": slug_en}, "kind": "ai", "demo": demo, "icon": icon, "tr": tr, "en": en}
 
 P["whatsapp"] = ai_page("whatsapp-ai", "whatsapp-ai", "chat", "chat",
- {"seo": "WhatsApp AI Asistanı | DEEP REKLAM", "nav": "WhatsApp AI",
+ {"seo": "WhatsApp Yapay Zekâ Asistanı Kurulumu | DEEP REKLAM", "nav": "WhatsApp AI",
   "desc": "Müşterileri 7/24 karşılayan, soruları yanıtlayan, talepleri toplayan ve ekibinize aktaran WhatsApp AI asistanı kurulumu.",
   "h1": "WhatsApp'ınız uyurken bile müşterilerinizi karşılasın.",
   "card": "Müşterileri karşılar, soruları yanıtlar, talepleri toplayıp ilgili kişiye aktarır.",
@@ -514,8 +514,8 @@ P["proje3d"] = {"slug": {"tr": "3d-interaktif-proje-tanitimi", "en": "3d-interac
           ("How much does it cost?", "It depends on the project's size, the number of unit types and the level of detail, so we prepare a project-specific price after our call.")]}}
 
 P["signage"] = srv("reklam-tabela", "signage", "sign",
- {"seo": "Reklam ve Tabela | Kutu Harf, Işıklı Tabela, Totem | DEEP REKLAM", "nav": "Reklam ve Tabela",
-  "desc": "Işıklı ve ışıksız tabela, kutu harf, krom harf, LED ve neon, totem, pylon, cephe giydirme, araç kaplama, folyo ve dijital baskı.",
+ {"seo": "Tabela Kocaeli | Kutu Harf, Işıklı Tabela, Totem | DEEP REKLAM", "nav": "Reklam ve Tabela",
+  "desc": "Dilovası, Gebze ve Kocaeli genelinde ışıklı ve ışıksız tabela, kutu harf, krom harf, LED ve neon, totem, pylon, cephe giydirme, araç kaplama, folyo ve dijital baskı.",
   "h1": "Markanızın sokaktaki yüzü.", "card": "Işıklı tabela, kutu harf, totem, cephe, araç kaplama ve baskı.",
   "lede": "Tabela, müşterinin markanızla ilk karşılaştığı yerdir. Tasarımdan ölçülendirmeye, üretimden montaja kadar açık hava reklamının her aşamasını üstleniyoruz.",
   "groups": [("Tabela sistemleri", ["Işıklı ve ışıksız tabela", "Kutu harf (pleksi, krom, paslanmaz, alüminyum, pirinç, gold, siyah krom)", "Paslanmaz krom ve dekoratif harf", "Neon ve LED neon tabela", "Germe vinil ve ışıklı germe kasa", "Kompozit panel ve alüminyum tabela"]),
@@ -532,7 +532,7 @@ P["signage"] = srv("reklam-tabela", "signage", "sign",
              ("Outdoor and production", ["Billboard, street panel and megalight design", "LED screens and digital signage", "Trade show stands and event branding", "Vinyl, banner, mesh and poster print", "Digital, UV and large-format print", "Laser and CNC cutting, acrylic fabrication", "Dekota, forex, acrylic and composite work", "Project planning, measurement and installation"])]})
 
 P["design"] = srv("grafik-tasarim", "graphic-design", "pen",
- {"seo": "Grafik Tasarım | Logo, Kurumsal Kimlik, Katalog | DEEP REKLAM", "nav": "Grafik Tasarım",
+ {"seo": "Grafik Tasarım Kocaeli | Logo, Kurumsal Kimlik | DEEP REKLAM", "nav": "Grafik Tasarım",
   "desc": "Logo ve kurumsal kimlik, katalog, broşür, menü, ambalaj, sosyal medya tasarımları, 2D/3D görselleştirme ve baskıya hazır dosya.",
   "h1": "Markanızı tanınır kılan görsel dil.", "card": "Logo, kurumsal kimlik, katalog, ambalaj ve 2D/3D tasarım.",
   "lede": "İyi tasarım bir kez görülüp hatırlanandır. Logodan ambalaja, sosyal medya gönderisinden tabela görselleştirmesine kadar markanızın tüm görsel iletişimini tutarlı bir dille kuruyoruz.",
@@ -550,7 +550,7 @@ P["design"] = srv("grafik-tasarim", "graphic-design", "pen",
              ("Visual production", ["Photo compositing, retouching and product visuals", "Animation and motion graphics", "AI-assisted visual production", "Vector illustration and CorelDRAW work", "Professional print-ready files"])]})
 
 P["web"] = srv("web-tasarim", "web-design", "browser",
- {"seo": "Web Tasarım | Kurumsal Web Sitesi ve E-Ticaret | DEEP REKLAM", "nav": "Web Tasarım",
+ {"seo": "Web Tasarım Kocaeli | Kurumsal Site ve E-Ticaret | DEEP REKLAM", "nav": "Web Tasarım",
   "desc": "Kurumsal web sitesi, tanıtım sitesi, e-ticaret, çok dilli web sitesi, SEO uyumlu ve mobil öncelikli web tasarım.",
   "h1": "Satış yapan, hızlı ve güvenilir web siteleri.", "card": "Kurumsal site, e-ticaret ve çok dilli, SEO uyumlu web.",
   "lede": "Web siteniz 7/24 açık vitrininizdir. Mobilde hızlı açılan, arama motorlarına ve yapay zekâ aramalarına uygun, ziyaretçiyi müşteriye dönüştürmek için tasarlanmış siteler kuruyoruz.",
@@ -586,7 +586,7 @@ P["software"] = srv("yazilim", "software", "code",
              ("Integration", ["API integrations", "Payment systems", "WhatsApp integrations", "Automated email and notifications"])]})
 
 P["marketing"] = srv("dijital-pazarlama", "digital-marketing", "chart",
- {"seo": "Dijital Pazarlama | Google Ads, Meta Ads | DEEP REKLAM", "nav": "Dijital Pazarlama",
+ {"seo": "Dijital Reklam Kocaeli | Google Ads, Meta Ads | DEEP REKLAM", "nav": "Dijital Pazarlama",
   "desc": "Google Ads, YouTube, Meta (Facebook ve Instagram), TikTok, LinkedIn reklamları, performans pazarlaması, remarketing ve lead generation.",
   "h1": "Reklam bütçeniz müşteriye dönüşsün.", "card": "Google, Meta, TikTok ve LinkedIn reklamları, performans pazarlaması.",
   "lede": "Doğru kitleye, doğru mesajla, doğru zamanda ulaşan kampanyalar kuruyoruz. Reklamdan gelen talepleri AI otomasyonuyla anında karşılayarak bütçenizin karşılığını daha iyi almanızı hedefliyoruz.",
@@ -622,7 +622,7 @@ P["seo"] = srv("seo-geo", "seo-geo", "search",
              ("Foundation", ["Schema and structured data", "Content optimisation", "Speed and Core Web Vitals"])]})
 
 P["social"] = srv("sosyal-medya", "social-media", "spark",
- {"seo": "Sosyal Medya Yönetimi | DEEP REKLAM", "nav": "Sosyal Medya Yönetimi",
+ {"seo": "Sosyal Medya Yönetimi Kocaeli | DEEP REKLAM", "nav": "Sosyal Medya Yönetimi",
   "desc": "Instagram, Facebook, TikTok, LinkedIn ve YouTube yönetimi, içerik planlama, reels, video kurgu ve sosyal medya stratejisi.",
   "h1": "Düzenli, tutarlı ve markanıza yakışan sosyal medya.", "card": "Hesap yönetimi, içerik takvimi, reels ve video kurgu.",
   "lede": "Sosyal medyada başarı, düzenli ve kaliteli içerikle gelir. Strateji, tasarım, video ve yayın planını tek ekipte topluyor; mesajlara yanıtı da AI otomasyonuyla hızlandırıyoruz.",
@@ -638,7 +638,7 @@ P["social"] = srv("sosyal-medya", "social-media", "spark",
              ("Strategy", ["Social media strategy", "Brand voice", "Influencer and partnership campaigns", "Automated content planning"])]})
 
 P["print"] = srv("matbaa-promosyon", "print-promotion", "print",
- {"seo": "Matbaa ve Promosyon Ürünleri | DEEP REKLAM", "nav": "Matbaa ve Promosyon",
+ {"seo": "Matbaa ve Promosyon Ürünleri Kocaeli | DEEP REKLAM", "nav": "Matbaa ve Promosyon",
   "desc": "Kartvizit, broşür, katalog, el ilanı, etiket, roll-up, fuar materyalleri, promosyon ve kurumsal hediye ürünleri, UV ve büyük ebat baskı.",
   "h1": "Elle tutulur, akılda kalır.", "card": "Kartvizit, katalog, etiket, roll-up ve promosyon ürünleri.",
   "lede": "Basılı malzeme ve promosyon ürünleri, markanızı müşterinin masasına ve çantasına taşır. Tasarımdan baskıya tüm süreci yönetiyoruz.",
@@ -812,3 +812,27 @@ POSTS = [
             ("4. Fit with your brand identity", ["Your sign should match your logo, colours and other materials. Consistency makes a brand easier to remember."]),
             ("5. Permits and installation", ["Municipal and building permits, electrical connections and safe installation should be planned from the start, which is why site survey and measurement matter."])]}},
 ]
+
+# ---------------------------------------------------------------- YEREL SAYFA (Kocaeli)
+P["kocaeli"] = {"slug": {"tr": "kocaeli-reklam-ajansi", "en": "kocaeli-advertising-agency"}, "kind": "text", "nav": "corp",
+ "tr": {"seo": "Kocaeli Reklam Ajansı: Tabela, Web ve AI | DEEP REKLAM", "nav": "Kocaeli Reklam Ajansı",
+  "h1": "Kocaeli'de reklam, tabela ve yapay zekâ tek adreste.",
+  "desc": "Dilovası merkezli DEEP REKLAM; Gebze, Darıca, Çayırova, Körfez ve İzmit'teki işletmelere tabela, web sitesi, dijital reklam ve WhatsApp AI asistanı hizmeti verir.",
+  "lede": "Ofisimiz Dilovası'nda. Kocaeli'deki işletmelerle yüz yüze çalışıyor; web, dijital reklam ve yapay zekâ otomasyonu işlerini tüm Türkiye'ye uzaktan yürütüyoruz.",
+  "body": [
+   ("Kocaeli'de hangi işleri yapıyoruz?", ["Işıklı ve ışıksız tabela, kutu harf, totem ve cephe giydirme; logo ve kurumsal kimlik; kurumsal web sitesi ve e-ticaret; Google ve Meta reklamları; sosyal medya yönetimi; matbaa ve promosyon ürünleri.", "Bunların yanında müşteri mesajlarını karşılayan WhatsApp yapay zekâ asistanı, talep ve randevu otomasyonu ve n8n ile iş akışı otomasyonu kuruyoruz."]),
+   ("Hizmet verdiğimiz bölgeler", ["Dilovası, Gebze, Darıca, Çayırova, Körfez, Derince, İzmit ve Kocaeli'nin diğer ilçeleri; İstanbul Anadolu yakasında Tuzla, Pendik ve Kartal.", "Web sitesi, dijital reklam ve yapay zekâ otomasyonu işleri uzaktan yürütüldüğü için Türkiye'nin her yerinden çalışabiliyoruz."]),
+   ("Sanayi firmaları için", ["Dilovası ve Gebze'deki organize sanayi bölgelerinde çalışan üreticiler için fabrika ve yönlendirme tabelaları, kurumsal web sitesi, katalog ve makine izleme yazılımı hazırlıyoruz. Makine izleme tarafında makineye ve PLC'ye dokunmuyor, yalnızca veriyi okuyan yazılım katmanını kuruyoruz."]),
+   ("Bize nasıl ulaşırsınız?", ["Adres: Orhangazi Mah., Necip Fazıl Cd. No:18, 41455 Dilovası/Kocaeli.", "Telefon ve WhatsApp: 0533 316 32 70. Fiyatlar işe göre hazırlanır; ihtiyacınızı yazdığınızda size özel teklif iletiriz."]),
+  ]},
+ "en": {"seo": "Kocaeli Advertising Agency: Signage, Web, AI | DEEP REKLAM", "nav": "Kocaeli Advertising Agency",
+  "h1": "Advertising, signage and AI in Kocaeli, under one roof.",
+  "desc": "Based in Dilovası, DEEP REKLAM serves businesses in Gebze, Darıca, Çayırova, Körfez and İzmit with signage, websites, digital ads and WhatsApp AI assistants.",
+  "lede": "Our office is in Dilovası. We work face to face with businesses across Kocaeli, and deliver web, digital advertising and AI automation projects remotely across Turkey and abroad.",
+  "body": [
+   ("What we do in Kocaeli", ["Illuminated and non-illuminated signage, channel letters, totems and facade cladding; logos and brand identity; corporate websites and e-commerce; Google and Meta ads; social media management; print and promotional products.", "We also build WhatsApp AI assistants that answer customer messages, lead and booking automation, and n8n workflow automation."]),
+   ("Areas we serve", ["Dilovası, Gebze, Darıca, Çayırova, Körfez, Derince, İzmit and the rest of Kocaeli; on Istanbul's Anatolian side, Tuzla, Pendik and Kartal.", "Websites, digital ads and AI automation are delivered remotely, so we can work with clients anywhere."]),
+   ("For manufacturers", ["For manufacturers in the Dilovası and Gebze industrial zones we produce factory and wayfinding signage, corporate websites, catalogues and machine monitoring software. On the monitoring side we never touch the machine or PLC; we only add the software layer that reads the data."]),
+   ("How to reach us", ["Address: Orhangazi Mah., Necip Fazıl Cd. No:18, 41455 Dilovası/Kocaeli, Turkey.", "Phone and WhatsApp: +90 533 316 32 70. Prices are quoted per project."]),
+  ]},
+}

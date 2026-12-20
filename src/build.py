@@ -118,13 +118,14 @@ def nav_html(lang, cur_key):
 def footer_html(lang):
     u = UI[lang]; L = lambda k: link(k, lang, lang); pre = '../' if lang == 'en' else ''
     col = lambda keys: "".join(f'<li><a href="{L(k)}">{e(T(k,lang).get("nav") or T(k,lang)["h1"])}</a></li>' for k in keys)
-    corp = [("about", u["nav_about"]), ("projects", u["nav_projects"]), ("blog", u["nav_blog"]), ("faqpage", u["nav_faq"]), ("contact", u["nav_contact"])]
+    corp = [("about", u["nav_about"]), ("kocaeli", T("kocaeli", lang)["nav"]), ("projects", u["nav_projects"]), ("blog", u["nav_blog"]), ("faqpage", u["nav_faq"]), ("contact", u["nav_contact"])]
     legal = ["privacy", "kvkk", "cookies"]
     ckpref = f'<li><button type="button" class="ck-open">{e(u["ck_pref"])}</button></li>' if META_PIXEL_ID else ""
     email = f'<li><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></li>' if SITE["email"] else ""
     return f'''<footer class="ft"><div class="ft-in">
 <div class="ft-brand"><img src="{pre}assets/logo-light.png" alt="DEEP REKLAM" width="120" height="91">
 <p class="ft-tag">{e(u['footer_tag'])}</p>
+<p class="ft-tag">Orhangazi Mah., Necip Fazıl Cd. No:18, 41455 Dilovası/Kocaeli</p>
 <ul class="ft-c"><li><a href="tel:{SITE['phone_href']}">{ic('phone')}<span>{e(SITE['phone'])}</span></a></li>
 <li><a href="{wa_link(lang)}" target="_blank" rel="noopener">{WA_SVG}<span>WhatsApp</span></a></li>{email}
 <li><a href="{SITE['maps']}" target="_blank" rel="noopener">{ic('map')}<span>{e(u['maps_link'])}</span></a></li></ul></div>
@@ -169,7 +170,7 @@ def page(key, lang, title, desc, body, ld=None, noindex=False, cls=""):
 # ------------------------------------------------------------ JSON-LD
 ORG = lambda lang: {"@context": "https://schema.org", "@type": ["Organization", "LocalBusiness"], "@id": SITE_URL + "/#org",
     "name": "DEEP REKLAM", "url": SITE_URL + "/", "logo": SITE_URL + "/assets/logo.png", "image": SITE_URL + "/assets/og.png",
-    "telephone": SITE["phone"], "address": {"@type": "PostalAddress", "streetAddress": "Orhangazi Mah., Necip Fazıl Cd. No:18", "addressLocality": "Dilovası", "addressRegion": "Kocaeli", "postalCode": "41455", "addressCountry": "TR"}, "areaServed": ["TR", "Worldwide"], "slogan": "Markanızı Her Alanda Güçlendiriyoruz." if lang == "tr" else "Design. Advertising. Technology. Intelligent Automation.",
+    "telephone": SITE["phone"], "address": {"@type": "PostalAddress", "streetAddress": "Orhangazi Mah., Necip Fazıl Cd. No:18", "addressLocality": "Dilovası", "addressRegion": "Kocaeli", "postalCode": "41455", "addressCountry": "TR"}, "areaServed": [{"@type": "AdministrativeArea", "name": "Kocaeli"}, "TR", "Worldwide"], "slogan": "Markanızı Her Alanda Güçlendiriyoruz." if lang == "tr" else "Design. Advertising. Technology. Intelligent Automation.",
     "geo": {"@type": "GeoCoordinates", "latitude": SITE["lat"], "longitude": SITE["lng"]}, "hasMap": SITE["maps"],
     "areaServed": ["TR", "Worldwide"], "founder": {"@type": "Person", "name": SITE["owner"]},
     **({"email": SITE["email"]} if SITE["email"] else {}),
@@ -338,6 +339,9 @@ def r_ai(k, lang):
     svc = {"@context": "https://schema.org", "@type": "Service", "name": t["nav"], "serviceType": u["nav_ai"], "provider": {"@id": SITE_URL + "/#org"}, "description": t["desc"], "areaServed": "Worldwide", "url": absu(k, lang)}
     return page(k, lang, t["seo"], t["desc"], body, [cld, svc, faq_ld(t["faq"])])
 
+AREA = {"tr": "Dilovası'ndaki ofisimizden Gebze, Darıca, Çayırova, Körfez, İzmit ve Kocaeli'nin tüm ilçelerine hizmet veriyoruz; dijital işleri Türkiye'nin her yerine uzaktan yürütüyoruz.",
+        "en": "From our office in Dilovası we serve Gebze, Darıca, Çayırova, Körfez, İzmit and all of Kocaeli; digital work is delivered remotely anywhere."}
+
 def r_service(k, lang):
     t = T(k, lang); u = UI[lang]; ch, cld = crumbs(k, lang)
     groups = "".join(f'<div class="grp"><h3>{e(g)}</h3><ul class="ticks one">{"".join(f"<li>{ic(chr(99)+chr(104)+chr(101)+chr(99)+chr(107))}<span>{e(x)}</span></li>" for x in items)}</ul></div>' for g, items in t["groups"])
@@ -349,8 +353,9 @@ def r_service(k, lang):
 <section class="band dark"><div class="wrap aihint">{ic('core','ic xl')}<div><h2>{'AI ile bir adım öteye' if lang=='tr' else 'One step further with AI'}</h2><p>{e(ai_hint)}</p></div>
 <a class="btn btn-gold" href="{link('whatsapp',lang,lang)}">{e(T('whatsapp',lang)['nav'])}{ic('arrow')}</a></div></section>
 {steps_block(lang, False)}
+<section class="band"><div class="wrap narrow"><h2>{'Hizmet bölgesi' if lang=='tr' else 'Service area'}</h2><p>{e(AREA[lang])} <a href="{link('kocaeli',lang,lang)}">{e(T('kocaeli',lang)['nav'])}</a></p></div></section>
 <section class="band"><div class="wrap"><h2>{e(u['related'])}</h2>{cards_srv(lang, others)}</div></section>{cta_band(lang)}'''
-    svc = {"@context": "https://schema.org", "@type": "Service", "name": t["nav"], "provider": {"@id": SITE_URL + "/#org"}, "description": t["desc"], "areaServed": ["TR", "Worldwide"], "url": absu(k, lang)}
+    svc = {"@context": "https://schema.org", "@type": "Service", "name": t["nav"], "provider": {"@id": SITE_URL + "/#org"}, "description": t["desc"], "areaServed": [{"@type": "AdministrativeArea", "name": "Kocaeli"}, {"@type": "City", "name": "Gebze"}, {"@type": "City", "name": "Dilovası"}, "TR"], "url": absu(k, lang)}
     return page(k, lang, t["seo"], t["desc"], body, [cld, svc])
 
 def text_sections(body):
@@ -554,6 +559,7 @@ def main():
         alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{absu(k,l)}"/>' for l in LANGS) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{absu(k,"tr")}"/>'
         for l in LANGS: urls.append(f"<url><loc>{absu(k,l)}</loc><lastmod>{BUILD_DATE}</lastmod>{alts}</url>")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n")
+    write("a8b678526c710e1f0733ecb890236a38.txt", "a8b678526c710e1f0733ecb890236a38")  # IndexNow anahtarı (Bing/Yandex hızlı dizinleme)
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     # llms.txt
     lines = ["# DEEP REKLAM", "", "> DEEP REKLAM is a Turkey-based advertising and technology brand. Core focus: AI automation (WhatsApp AI assistants, AI sales agents, AI customer service and booking, AI voice assistants, multi-agent systems, n8n/Make workflow automation). Also: industrial automation software (machine monitoring, alerts, OEE reports), 3D interactive property showcases for real estate developers, signage and outdoor advertising, graphic design, web design, custom software, digital marketing, SEO/GEO, social media, print and promotion. Prices are quoted per project.", "",
