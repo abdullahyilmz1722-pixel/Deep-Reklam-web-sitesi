@@ -164,7 +164,7 @@ def page(key, lang, title, desc, body, ld=None, noindex=False, cls=""):
     return (head_html(key, lang, title, desc, ld or [], noindex) +
             f'<body class="{cls}"><a class="skip" href="#main">{e(u["skip"])}</a>{nav_html(lang, key or "home")}<main id="main">{body}</main>{footer_html(lang)}'
             f'<button class="cb-fab" type="button" aria-haspopup="dialog" aria-label="{e(chatbot.UI[lang]["open"])}">{ic("chat","ic lg")}<span>{e(chatbot.UI[lang]["title"])}</span></button>'
-            f'<script>window.DR={json.dumps({"lang":lang,"wa":SITE["wa"],"endpoint":FORM_ENDPOINT,"root":pre,"ver":VER,"chat":{"endpoint":CHAT_ENDPOINT,**chatbot.UI[lang]},"pixel":META_PIXEL_ID,"tower":T("proje3d",lang)["tw"],"consent":{k:u[k] for k in ["ck_txt","ck_yes","ck_no","ck_more"]},"ui":{k:u[k] for k in ["f_err","f_copied","f_ok","f_fail","f_wa_head","replay","demo"]}}, ensure_ascii=False)}</script>'
+            f'<script>window.DR={json.dumps({"lang":lang,"wa":SITE["wa"],"endpoint":FORM_ENDPOINT,"root":pre,"ver":VER,"chat":{"endpoint":CHAT_ENDPOINT,**chatbot.UI[lang]},"pixel":META_PIXEL_ID,"consent":{k:u[k] for k in ["ck_txt","ck_yes","ck_no","ck_more"]},"ui":{k:u[k] for k in ["f_err","f_copied","f_ok","f_fail","f_wa_head","replay","demo"]}}, ensure_ascii=False)}</script>'
             f'<script src="{pre}assets/app.js?v={VER}" defer></script></body></html>')
 
 # ------------------------------------------------------------ JSON-LD
@@ -291,7 +291,7 @@ def r_home(lang):
 <div class="hero-v"><div class="orb" aria-hidden="true"></div><div class="phone">{demo_shell(lang,'chat')}</div></div></div></section>
 <div class="marq" aria-hidden="true"><div class="marq-t">{marq}{marq}</div></div>
 <section class="band dark p3d-home"><div class="wrap ph-split"><div><p class="kick">{'Yeni' if lang=='tr' else 'New'} · {e(T('proje3d',lang)['kick'])}</p><h2>{e(T('proje3d',lang)['h1'])}</h2><p>{e(T('proje3d',lang)['lede'])}</p>
-<div class="cta-b"><a class="btn btn-gold" href="{L('proje3d')}">{e(u['read'])}{ic('arrow')}</a></div></div>{media_box(lang, "p3d-plan.mp4", "p3d-plan.jpg", T("proje3d",lang)["gal"][1][2], ratio="640/592")}</div></section>
+<div class="cta-b"><a class="btn btn-gold" href="{L('proje3d')}">{e(u['read'])}{ic('arrow')}</a></div></div>{media_box(lang, "deep-tower-kisa.mp4", "deep-tower-kisa.jpg", T("proje3d",lang)["video_note"], ratio="16/9")}</div></section>
 <section class="band ind-home"><div class="wrap ph-split"><div><p class="kick">{e(t['ind_kick'])}</p><h2>{e(T('endustri',lang)['h1'])}</h2><p>{e(T('endustri',lang)['lede'])}</p>
 <div class="cta-b"><a class="btn btn-gold" href="{L('endustri')}">{e(u['read'])}{ic('arrow')}</a></div></div>{media_box(lang, "otomasyon-demo.mp4", "otomasyon-demo.jpg", T("endustri",lang)["video_note"], ratio="1280/760")}</div></section>
 <section class="band"><div class="wrap"><div class="sh"><h2>{e(t['ai_t'])}</h2><p>{e(t['ai_p'])}</p></div>{cards_ai(lang)}
@@ -366,42 +366,21 @@ def r_text(k, lang, extra=""):
     body = f'''{hero_small(lang, t, ch)}<section class="band"><div class="wrap narrow prose">{text_sections(t['body'])}{extra}</div></section>{cta_band(lang)}'''
     return page(k, lang, t["seo"], t["desc"], body, [cld])
 
-def video_box(lang, cls=""):
-    u = UI[lang]; pre = '../' if lang == 'en' else ''
-    note = T("proje3d", lang)["video_note"]
-    return (f'<figure class="vbox {cls}"><div class="demo-tag"><span class="dot"></span>{e(u["demo"])}</div><div class="vframe">'
-            f'<video class="lazyv" muted loop playsinline preload="none" poster="{pre}assets/proje-3d.jpg?v={VER}" aria-label="{e(note)}">'
-            f'<source data-src="{pre}assets/proje-3d.mp4?v={VER}" type="video/mp4"></video></div><figcaption>{e(note)}</figcaption></figure>')
-
-def tower_html(lang):
-    t = T("proje3d", lang); w = t["tw"]; u = UI[lang]
-    leg = "".join(f'<li class="st-{k}"><i></i>{e(v)}</li>' for k, v in w["st"].items())
-    return (f'<div class="tower"><div class="tw-stage"><div class="demo-tag"><span class="dot"></span>{e(u["demo"])}</div><canvas aria-label="{e(t["tw_t"])}"></canvas></div>'
-            f'<div class="tw-side"><div class="tw-bar"><button type="button" class="tw-dn" aria-label="{e(w["down"])}">−</button><b class="tw-floor"></b>'
-            f'<button type="button" class="tw-up" aria-label="{e(w["up"])}">+</button><button type="button" class="tw-night" aria-pressed="false">{e(w["night"])}</button></div>'
-            f'<ul class="tw-units" aria-live="polite"></ul><ul class="tw-leg">{leg}</ul><p class="tw-note">{e(t["tw_note"])}</p></div></div>')
-
-def gallery_html(lang):
-    t = T("proje3d", lang); pre = '../' if lang == 'en' else ''
-    return '<ul class="gal">' + "".join(
-        f'<li><div class="vframe"><video class="lazyv" muted loop playsinline preload="none" poster="{pre}assets/p3d-{k}.jpg?v={VER}" aria-label="{e(a)}"><source data-src="{pre}assets/p3d-{k}.mp4?v={VER}" type="video/mp4"></video></div><h3>{e(a)}</h3><p>{e(b)}</p></li>'
-        for k, a, b in t["gal"]) + '</ul>'
-
-def rec_html(lang):
-    t = T("proje3d", lang); pre = '../' if lang == 'en' else ''; sx = '-en' if lang == 'en' else ''
-    return f'<h2 class="rec-h">{e(t["rec_t"])}</h2><ul class="gal two">' + "".join(
-        f'<li><div class="vframe"><video class="lazyv" muted loop playsinline preload="none" poster="{pre}assets/p3d-demo-{k}{sx}.jpg?v={VER}" aria-label="{e(a)}"><source data-src="{pre}assets/p3d-demo-{k}{sx}.mp4?v={VER}" type="video/mp4"></video></div><h3>{e(a)}</h3><p>{e(b)}</p></li>'
-        for k, a, b in t["rec"]) + '</ul>'
+def pafta_html(lang):
+    t = T("proje3d", lang); pre = '../' if lang == 'en' else ''; pdf = f'{pre}assets/deep-tower-mimari-proje.pdf'
+    items = "".join(f'<li><a href="{pdf}" target="_blank" rel="noopener"><img src="{pre}assets/deep-tower-pafta-{n}.jpg?v={VER}" alt="DEEP TOWER, {e(a)}" loading="lazy" width="1400" height="990"></a><h3>{n} · {e(a)}</h3></li>' for n, a in t["paf"])
+    return (f'<ul class="gal paf">{items}</ul><p class="paf-note">{e(t["paf_note"])}</p>'
+            f'<div class="cta-b"><a class="btn btn-gold" href="{pdf}" target="_blank" rel="noopener">{e(t["pdf_btn"])}{ic("arrow")}</a></div>')
 
 def video_ld(k, lang):
     mp4, jpg, dur = P[k]["video"]; t = T(k, lang)
     return {"@context": "https://schema.org", "@type": "VideoObject", "name": t["nav"], "description": t.get("video_note") or t["desc"],
             "thumbnailUrl": f"{SITE_URL}/assets/{jpg}", "contentUrl": f"{SITE_URL}/assets/{mp4}", "uploadDate": "2026-12-21", "duration": dur, "inLanguage": lang}
 
-def media_box(lang, mp4, jpg, note, cls="", ratio="960/886"):
+def media_box(lang, mp4, jpg, note, cls="", ratio="960/886", controls=False):
     u = UI[lang]; pre = '../' if lang == 'en' else ''
     return (f'<figure class="vbox {cls}"><div class="demo-tag"><span class="dot"></span>{e(u["demo"])}</div><div class="vframe">'
-            f'<video class="lazyv" muted loop playsinline preload="none" poster="{pre}assets/{jpg}?v={VER}" aria-label="{e(note)}" style="aspect-ratio:{ratio}">'
+            f'<video class="lazyv" muted loop playsinline{" controls" if controls else ""} preload="none" poster="{pre}assets/{jpg}?v={VER}" aria-label="{e(note)}" style="aspect-ratio:{ratio}">'
             f'<source data-src="{pre}assets/{mp4}?v={VER}" type="video/mp4"></video></div><figcaption>{e(note)}</figcaption></figure>')
 
 def r_industry(lang):
@@ -432,9 +411,9 @@ def r_proje3d(lang):
             f'<p class="lede">{e(t["lede"])}</p><p class="lede sm">{e(t["intro"])}</p>'
             f'<div class="cta-b"><a class="btn btn-gold" href="{wa}" target="_blank" rel="noopener">{e(t["cta_btn"])}{ic("arrow")}</a>'
             f'<a class="btn btn-wa" href="{wa_link(lang)}" target="_blank" rel="noopener">{WA_SVG}<span>{e(u["cta_wa"])}</span></a></div></div>'
-            f'{video_box(lang)}</div></section>\n'
-            f'<section class="band tw-band"><div class="wrap"><div class="sh"><h2>{e(t["tw_t"])}</h2><p>{e(t["tw_p"])}</p></div>{tower_html(lang)}</div></section>\n'
-            f'<section class="band alt"><div class="wrap"><h2>{e(t["gal_t"])}</h2>{gallery_html(lang)}{rec_html(lang)}</div></section>\n'
+            f'{media_box(lang, "deep-tower-film.mp4", "deep-tower-film.jpg", t["video_note"], ratio="16/9", controls=True)}</div></section>\n'
+            f'<section class="band"><div class="wrap narrow"><div class="sh"><h2>{e(t["app_t"])}</h2><p>{e(t["app_p"])}</p></div>{media_box(lang, "deep-tower-uygulama.mp4", "deep-tower-uygulama.jpg", t["app_note"], ratio="16/9", controls=True)}</div></section>\n'
+            f'<section class="band alt"><div class="wrap"><div class="sh"><h2>{e(t["paf_t"])}</h2><p>{e(t["paf_p"])}</p></div>{pafta_html(lang)}</div></section>\n'
             f'<section class="band"><div class="wrap"><h2>{e(t["feat_t"])}</h2><ul class="points">{feats}</ul></div></section>\n'
             f'<section class="band alt"><div class="wrap"><h2>{e(t["use_t"])}</h2><ul class="why three">{uses}</ul></div></section>\n'
             f'<section class="band dark"><div class="wrap aihint">{ic("calendar","ic xl")}<div><h2>{e(t["cta_t"])}</h2><p>{e(t["cta_p"])}</p></div>'
