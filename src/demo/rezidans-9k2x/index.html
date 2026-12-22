@@ -1,297 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DEEP TOWER | İnteraktif rezidans tanıtımı</title>
+<meta name="description" content="30 katlı örnek rezidans projesini telefondan veya bilgisayardan gezin: katları açın, eşyalı dairelerin içinde yürüyün, saati değiştirin, ödeme planı çıkarın.">
 <meta name="robots" content="noindex, nofollow">
-<title>Örnek Rezidans · 3D Gezinti</title>
-<meta name="description" content="Örnek rezidans 3D gezinti: 30 kat, her katta 10 daire, daire içlerinde gezinme ve gece/gündüz ayarı.">
+<meta name="theme-color" content="#0F2430">
 <link rel="canonical" href="https://deep-reklam.com/demo/rezidans-9k2x/">
-<style>
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#eef3fb;background:#0a1222}
-#app{position:fixed;inset:0}
-.panel{position:fixed;background:rgba(10,18,32,.82);backdrop-filter:blur(6px);border-radius:12px;padding:12px;z-index:2}
-#left{left:12px;top:12px;bottom:12px;width:250px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
-#floors{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;overflow:auto;max-height:45%}
-button.f{padding:6px 0;border:0;border-radius:6px;background:#22314d;color:#fff;cursor:pointer;font-size:12px}
-button.f.sel{background:#d9b26a;color:#111}
-#units{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.u{padding:9px 0;border:0;border-radius:6px;font-weight:700;cursor:pointer;color:#111;font-size:12px}
-.av{background:#3fb27f}
-.rs{background:#e0a13a}
-.sd{background:#c95b5b;color:#fff;opacity:.6;cursor:not-allowed}
-#top{right:12px;top:12px;display:flex;gap:10px;align-items:center;font-size:13px}
-#info{left:280px;bottom:12px;max-width:340px;font-size:14px;line-height:1.5}
-button.act{padding:8px 12px;border:0;border-radius:8px;background:#d9b26a;color:#111;font-weight:700;cursor:pointer}
-#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;font-size:12px;color:#aebbd0;z-index:2;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px}
-@media(max-width:700px){#left{width:44%;top:12px;bottom:112px}#floors{max-height:38%}#top{left:12px;right:12px;top:auto;bottom:12px;flex-wrap:wrap;justify-content:center;font-size:12px}#top input{width:110px}#info{left:auto;right:12px;top:12px;bottom:auto;max-width:50%;font-size:12px}#hint{display:none}}
-</style>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="DEEP TOWER | İnteraktif rezidans tanıtımı">
+<meta property="og:description" content="Katı açın, eşyalı dairenin içinde yürüyün, saati değiştirin.">
+<meta property="og:image" content="https://deep-reklam.com/demo/rezidans-9k2x/t/paylas.jpg">
+<meta property="og:url" content="https://deep-reklam.com/demo/rezidans-9k2x/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312303F'/%3E%3Cpath d='M10 26V7h12v19' fill='none' stroke='%23F3F3F0' stroke-width='2.4'/%3E%3Cpath d='M14 12h4M14 16h4M14 20h4' stroke='%23D9B48A' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css?v=mxz1s9dy">
 </head>
-<body>
-<h1 style="position:absolute;left:-9999px">Örnek Rezidans 3D Gezinti</h1>
-<div id="app"></div>
-<div class="panel" id="left">
-  <b>Katlar (30)</b>
-  <div id="floors"></div>
-  <b id="ut">Kat seçin</b>
-  <div id="units"></div>
+<body data-n="0" data-m="yuk">
+<div id="app">
+<canvas id="c" tabindex="-1" aria-label="3B görünüm"></canvas>
+<svg id="ov" aria-hidden="true"></svg>
+<div id="lb"></div>
+<header id="top"><div id="mrk" class="p"><h1>DEEP TOWER</h1><p>Örnek proje, satış ilanı değildir</p></div></header>
+<button id="kb" class="b s" aria-expanded="false" aria-controls="kp"></button>
+<aside id="kp" class="p"></aside>
+<aside id="dk" class="p"></aside>
+<div id="ge" hidden></div>
+<div id="rm" class="p" aria-live="polite" hidden></div>
+<div id="ta" hidden></div>
+<div id="mp" class="p" hidden></div>
+<div id="pd" hidden></div>
+<div id="ip" class="x" role="status"></div>
+<div id="hr" class="p"><button></button><b></b><input id="hrs" type="range" min="0" max="23.99" step="0.05"></div>
+<div id="fade"></div>
+<div id="nt" role="status"></div>
+<div id="yk" style="background-image:url(t/afis.webp)"><div><h2>DEEP TOWER</h2><p>Proje hazırlanıyor</p><div class="pb"><i></i></div><button class="b" hidden>Projeyi gez</button></div></div>
 </div>
-<div class="panel" id="top">
-  <span>Saat</span>
-  <input type="range" id="hour" min="0" max="23" value="20" style="width:150px">
-  <span id="hl" style="width:44px">20:00</span>
-  <button class="act" id="back">Bina görünümü</button>
-</div>
-<div class="panel" id="info">Bir kat ya da daire seçin.</div>
-<div id="hint">Sürükle: döndür · Tekerlek: yakınlaş · Sağ tuş sürükle: kaydır · Daireye tıkla: içine gir</div>
-
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-const FH = 3.2, FLOORS = 30, UW = 6, UD = 10;
-const TYPES = [{n:'2+1',m:95},{n:'3+1',m:135},{n:'4+1',m:190}];
-const ST = {av:'Müsait', rs:'Rezerve', sd:'Satıldı'};
-const rnd = s => ((s*9301 + 49297) % 233280) / 233280;
-const W = UW*5, D = UD*2;
-
-// Renderer, sahne, kamera
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-document.getElementById('app').appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-const bgDay = new THREE.Color(0xbcd6ee), bgNight = new THREE.Color(0x0a1222);
-scene.background = bgNight.clone();
-const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 2000);
-const OVERVIEW_POS = new THREE.Vector3(70, 60, 90), OVERVIEW_TGT = new THREE.Vector3(0, 45, 0);
-camera.position.copy(OVERVIEW_POS);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.target.copy(OVERVIEW_TGT);
-
-// Işıklar
-const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x2a3320, 0.8);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffffff, 1.2);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, {left:-150, right:150, top:150, bottom:-150, near:1, far:500});
-scene.add(sun, sun.target);
-
-// Zemin
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshStandardMaterial({color:0x6b7a5a, roughness:1}));
-ground.rotation.x = -Math.PI/2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-// Malzemeler
-const mConc = new THREE.MeshStandardMaterial({color:0xd8d3cb, roughness:.9});
-const mWood = new THREE.MeshStandardMaterial({color:0x9a7451, roughness:.7});
-const mFab  = new THREE.MeshStandardMaterial({color:0x4a5a78, roughness:.9});
-const mRug  = new THREE.MeshStandardMaterial({color:0x8c6b5a, roughness:1});
-const mWhite= new THREE.MeshStandardMaterial({color:0xf2f2f2, roughness:.8});
-const mGlassInt = new THREE.MeshStandardMaterial({color:0xbfe3ff, transparent:true, opacity:.25, roughness:.05});
-const glass = {};
-for (const st of ['av','rs','sd']) {
-  glass[st] = new THREE.MeshStandardMaterial({
-    color: st==='av' ? 0x7fd1a8 : st==='rs' ? 0xf0c070 : 0xc97a7a,
-    transparent:true, opacity:.5, roughness:.1, metalness:.2,
-    emissive: new THREE.Color(0xffc27a), emissiveIntensity:0
-  });
-}
-const glassList = Object.values(glass);
-
-// Bina: 30 kat × 10 daire
-const building = new THREE.Group();
-scene.add(building);
-const units = [];
-for (let f = 1; f <= FLOORS; f++) {
-  const y0 = (f-1)*FH;
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(W+0.6, 0.3, D+0.6), mConc);
-  slab.position.set(0, y0, 0);
-  slab.castShadow = slab.receiveShadow = true;
-  building.add(slab);
-  for (let u = 1; u <= 10; u++) {
-    const r = u <= 5 ? 0 : 1, c = (u-1) % 5;
-    const x = -W/2 + c*UW + UW/2, z = -D/2 + r*UD + UD/2;
-    const seed = f*100 + u;
-    const rv = rnd(seed*7+3);
-    const st = rv < .55 ? 'av' : rv < .8 ? 'rs' : 'sd';
-    const t = TYPES[(f+u) % 3];
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(UW-0.3, FH-0.3, UD-0.3), glass[st]);
-    mesh.position.set(x, y0 + FH/2, z);
-    mesh.userData = {id:seed, f, u, r, c, st, type:t.n, m2:t.m + (f%5)*2};
-    building.add(mesh);
-    units.push(mesh);
-  }
-}
-
-// İç mekan şablonu (daire içi, yerel koordinat: 0..UW, 0..UD)
-const interior = new THREE.Group();
-scene.add(interior);
-interior.visible = false;
-function box(w,h,d,mat,x,y,z){
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
-  m.position.set(x,y,z);
-  m.castShadow = m.receiveShadow = true;
-  interior.add(m);
-  return m;
-}
-box(UW,0.2,UD,mWood, UW/2,-0.1,UD/2);          // zemin
-box(UW,0.2,UD,mWhite, UW/2,FH-0.1,UD/2);       // tavan
-box(UW,FH,0.2,mWhite, UW/2,FH/2,0);            // arka duvar
-box(0.2,FH,UD,mWhite, 0,FH/2,UD/2);            // sol duvar
-box(0.2,FH,UD,mWhite, UW,FH/2,UD/2);           // sağ duvar
-box(UW,FH,0.05,mGlassInt, UW/2,FH/2,UD);       // ön cam
-box(2.5,FH,0.2,mWhite, 1.25,FH/2,6.5);         // bölme duvar (sol parça)
-box(2.5,FH,0.2,mWhite, 4.75,FH/2,6.5);         // bölme duvar (sağ parça, kapı açıklığı ortada)
-// Oturma odası
-box(3,0.02,2.4,mRug, 2.5,0.01,2.8);            // halı
-box(2.2,0.6,0.9,mFab, 2.5,0.3,0.6);            // koltuk
-box(1.2,0.4,0.6,mWood, 2.5,0.2,2.6);           // sehpa
-box(1.8,0.5,0.4,mWood, 2.5,0.25,6.0);          // TV ünitesi
-box(1.4,0.75,0.9,mWood, 5.0,0.375,3.5);        // yemek masası
-box(0.45,0.45,0.45,mFab, 4.3,0.225,3.5);       // sandalye
-box(0.45,0.45,0.45,mFab, 5.7,0.225,3.5);       // sandalye
-// Yatak odası
-box(2.0,0.5,2.2,mWhite, 3.0,0.25,8.2);         // yatak
-box(2.0,0.9,0.1,mWood, 3.0,0.45,9.25);         // başlık
-box(0.6,2.2,1.6,mWood, 5.6,1.1,8.5);           // dolap
-const pendant = new THREE.PointLight(0xffd9a0, 0, 18);
-pendant.position.set(3, FH-0.6, 4);
-interior.add(pendant);
-
-// Kamera geçişi
-let flying = null;
-function flyTo(pos, tgt){ flying = {pos: pos.clone(), tgt: tgt.clone()}; }
-
-function selectFloorView(f){
-  const y = (f-1)*FH + FH/2;
-  interior.visible = false;
-  building.visible = true;
-  flyTo(new THREE.Vector3(55, y+14, 70), new THREE.Vector3(0, y, 0));
-}
-
-function enterUnit(d){
-  const x0 = -W/2 + d.c*UW;
-  const z0 = -D/2 + d.r*UD;
-  const y0 = (d.f-1)*FH + 0.15;
-  interior.position.set(x0, y0, z0);
-  interior.visible = true;
-  building.visible = false;
-  const inside = new THREE.Vector3(x0+3, y0+1.6, z0+5.5);
-  const look = new THREE.Vector3(x0+2.5, y0+1.1, z0+0.6);
-  camera.position.copy(inside);
-  controls.target.copy(look);
-  controls.minDistance = 0.3;
-  controls.maxDistance = 40;
-  showInfo(d, true);
-}
-
-function exitInterior(){
-  interior.visible = false;
-  building.visible = true;
-  controls.minDistance = 0;
-  controls.maxDistance = 1000;
-  flyTo(OVERVIEW_POS, OVERVIEW_TGT);
-  showInfo(null);
-}
-
-// Arayüz
-const floorsEl = document.getElementById('floors');
-for (let f = 1; f <= FLOORS; f++) {
-  const b = document.createElement('button');
-  b.className = 'f'; b.textContent = f;
-  b.onclick = () => selectFloor(f);
-  floorsEl.appendChild(b);
-}
-function selectFloor(f){
-  document.querySelectorAll('button.f').forEach((x,i) => x.classList.toggle('sel', i+1 === f));
-  document.getElementById('ut').textContent = f + '. Kat · 10 daire';
-  const g = document.getElementById('units');
-  g.innerHTML = '';
-  for (const m of units.filter(m => m.userData.f === f)) {
-    const d = m.userData;
-    const b = document.createElement('button');
-    b.className = 'u ' + d.st;
-    b.textContent = d.id;
-    if (d.st === 'sd') b.disabled = true;
-    else b.onclick = () => enterUnit(d);
-    g.appendChild(b);
-  }
-  selectFloorView(f);
-  showInfo(null, false, f);
-}
-function showInfo(d, inside, f){
-  const el = document.getElementById('info');
-  if (!d) {
-    el.innerHTML = f ? `<b>${f}. kat</b><br>Bir daire seçin.` : 'Bir kat ya da daire seçin.';
-    return;
-  }
-  el.innerHTML = `<b>Daire ${d.id}</b> · ${d.f}. kat<br>${d.type} · ${d.m2} m² · ${ST[d.st]}<br>
-    ${inside ? '<button class="act" id="exit">Binaya dön</button> <button class="act" onclick="alert(\'Demo: randevu kaydedilmedi\')">Randevu Al</button>' : ''}`;
-  if (inside) document.getElementById('exit').onclick = exitInterior;
-}
-document.getElementById('back').onclick = exitInterior;
-
-// Saat ve gece/gündüz
-const hourEl = document.getElementById('hour');
-function setHour(h){
-  document.getElementById('hl').textContent = String(h).padStart(2,'0') + ':00';
-  const a = ((h - 6) / 12) * Math.PI;
-  const elev = Math.sin(a);
-  sun.position.set(Math.cos(a)*150, Math.max(elev, -0.3)*150 + 20, 80);
-  sun.target.position.set(0, 0, 0);
-  const day = Math.max(0, elev);
-  sun.intensity = day * 1.6;
-  hemi.intensity = 0.15 + day * 0.7;
-  const nf = Math.min(1, Math.max(0, 1 - (elev + 0.1) * 4));
-  scene.background.copy(bgNight).lerp(bgDay, 1 - nf);
-  glassList.forEach(m => m.emissiveIntensity = nf * 0.9);
-  pendant.intensity = nf * 45;
-}
-hourEl.addEventListener('input', () => setHour(+hourEl.value));
-setHour(+hourEl.value);
-
-// Tıklama ile daire seçimi
-const ray = new THREE.Raycaster();
-const ndc = new THREE.Vector2();
-let downX = 0, downY = 0;
-renderer.domElement.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
-renderer.domElement.addEventListener('pointerup', e => {
-  if (Math.hypot(e.clientX-downX, e.clientY-downY) > 5 || !building.visible) return;
-  ndc.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
-  ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(units, false);
-  if (hit.length) {
-    const d = hit[0].object.userData;
-    if (d.st !== 'sd') { selectFloor(d.f); enterUnit(d); }
-  }
-});
-
-// Döngü
-window.addEventListener('resize', () => {
-  camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-function animate(){
-  requestAnimationFrame(animate);
-  if (flying) {
-    camera.position.lerp(flying.pos, 0.08);
-    controls.target.lerp(flying.tgt, 0.08);
-    if (camera.position.distanceTo(flying.pos) < 0.05) flying = null;
-  }
-  controls.update();
-  renderer.render(scene, camera);
-}
-animate();
-</script>
+<script type="module" src="app.js?v=mxz1s9dy"></script>
 </body>
 </html>
