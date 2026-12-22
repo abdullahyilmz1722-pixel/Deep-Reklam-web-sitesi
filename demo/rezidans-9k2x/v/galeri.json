@@ -1,0 +1,46 @@
+[
+ {
+  "v": "film.mp4",
+  "p": "film.webp",
+  "tr": "Tanıtım filmi",
+  "en": "Promo film",
+  "w": "g"
+ },
+ {
+  "v": "sistem.mp4",
+  "p": "sistem.webp",
+  "tr": "Sistemin kullanımı, baştan sona",
+  "en": "The system, start to finish",
+  "w": "g"
+ },
+ {
+  "i": "salon.webp",
+  "tr": "Stüdyo kalitesinde salon",
+  "en": "Living room, studio render"
+ },
+ {
+  "i": "mutfak.webp",
+  "tr": "Stüdyo kalitesinde mutfak",
+  "en": "Kitchen, studio render"
+ },
+ {
+  "i": "yatak.webp",
+  "tr": "Sistemin içinden: yatak odası",
+  "en": "From the live system: bedroom"
+ },
+ {
+  "i": "banyo.webp",
+  "tr": "Sistemin içinden: ebeveyn banyosu",
+  "en": "From the live system: ensuite bathroom"
+ },
+ {
+  "i": "salon_gece.webp",
+  "tr": "Sistemin içinden: salon, saat 21.20",
+  "en": "From the live system: living room at 21:20"
+ },
+ {
+  "i": "cephe.webp",
+  "tr": "Stüdyo kalitesinde cephe",
+  "en": "Facade, studio render"
+ }
+]
